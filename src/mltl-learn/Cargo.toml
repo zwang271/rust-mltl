@@ -1,0 +1,16 @@
+[package]
+name = "mltl-learn"
+version.workspace = true
+edition.workspace = true
+description = "Learning MLTL formulas from labelled traces; monotonicity lemmas behind the search"
+
+[dependencies]
+vstd.workspace = true
+mltl-core = { path = "../mltl-core" }
+mltl = { path = "../mltl" }
+
+[package.metadata.verus]
+verify = true
+
+[lints]
+workspace = true

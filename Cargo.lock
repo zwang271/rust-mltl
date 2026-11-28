@@ -116,6 +116,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mltl-learn"
+version = "0.1.0"
+dependencies = [
+ "mltl",
+ "mltl-core",
+ "vstd",
+]
+
+[[package]]
 name = "mltl-parse"
 version = "0.1.0"
 dependencies = [
