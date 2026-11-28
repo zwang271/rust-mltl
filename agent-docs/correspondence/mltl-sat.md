@@ -16,6 +16,7 @@ Status words per INDEX. All VERIFIED items: Verus 0.2026.09.27.3cf1832,
 | `form_of_lit`, `disj_of_clause`, `form_of_cnf` | same | VERIFIED; `form_of_cnf_semantics` links to `cnf_semantics` |
 | `nnf`, `cnf_lists`, Tseytin (`tseytin_cnf_lists`) | — | NOT PORTED (our CNF is our own, see below) |
 | — | `dimacs.rs`, `lrat.rs` | no Isabelle source: DIMACS CNF, `check_model`, LRAT checker |
+| — | `cnf.rs : form_of_lit_semantics, disj_of_clause_semantics` | helpers, not in Isabelle |
 
 ## `Fast_MLTL_To_SAT.thy` → `mltl-sat/src/fast.rs`
 | Isabelle | Rust | Note |
@@ -53,7 +54,8 @@ Status words per INDEX. All VERIFIED items: Verus 0.2026.09.27.3cf1832,
 ## Executable encoding (`table.rs`, `encode.rs`, `solve.rs`): no Isabelle source
 - `table.rs`: hash-consing table; `table_ok` = entries describe `sub[i]`,
   children earlier, `sub` injective. So exec variables match Isabelle atoms
-  one to one. `complen_exec`, `check_welldef` (exec counterparts of core specs).
+  one to one. `complen_exec` and `check_welldef` (= `intervals_welldef_exec`)
+  moved to mltl-core `properties_extended.rs` 2026-11-17; `table.rs` re-exports both.
 - `encode.rs`: variable `bvar(n,id,t) = 1 + id·n + t`; aux vars above
   `len·n` for Until unrolling steps (meaning in ghost `aux` map). Invariant
   `enc_ok`: every model of the spec clauses emitted so far (`spec`, always a
@@ -71,3 +73,13 @@ Status words per INDEX. All VERIFIED items: Verus 0.2026.09.27.3cf1832,
   of `mltl_dimacs_correct`). Remaining gap vs `mltl_sat_solver_correct`
   (`None ⟷ ¬SAT`): the solver's own completeness (CaDiCaL unverified; our
   checker rejects RAT steps).
+
+## Helpers not in Isabelle
+
+Each item below carries a one-line `///` doc saying what it states.
+
+| Isabelle | Rust | Note |
+|---|---|---|
+| — | `encode.rs : nbase, bvar_bound, ext_val_base, cnf_known, aux_extends, ext_cnf_stable, ext_var_stable, sub_injective, restrict_base, cnf_seqs_push, models_prefix, models_contains, step_value, prefix_models, step_ok_prefix, contains_push, models_all_push` | helpers, not in Isabelle |
+| — | `fast.rs : models_all_append, models_set_to_set` | helpers, not in Isabelle |
+| — | `table.rs : extends_trans, ok, table_props_contains` | helpers, not in Isabelle |

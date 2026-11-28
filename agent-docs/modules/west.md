@@ -19,7 +19,7 @@ trusted.
 | `packed.rs` | Packed trace = words, 2 bits per entry (`tr`, `twf`, position arithmetic). |
 | `packed_ops.rs` | Word AND = `WEST_and_trace`, OR = `WEST_simp_trace`, diff test ⟹ `check_simp`, shift = `shift`, pad = `pad`, one-state builders. |
 | `fast.rs` | `Packed` (`Vec<Vec<u64>>`), `pwf`, `pview`; constructors, `p_shift`, `p_pad`, `p_and_cross` (= `WEST_and_spec` exactly), `p_simp` (fixpoint, match-preserving), `p_or`, `p_and`. |
-| `fast_reg.rs` | `p_global/future/until/release`, `p_reg`, `fast_reg` (theorem in `ensures`), `intervals_welldef_exec`. |
+| `fast_reg.rs` | `p_global/future/until/release`, `p_reg`, `fast_reg` (theorem in `ensures`); re-exports `intervals_welldef_exec`, now in mltl-core. |
 | `api.rs` | `fast_reg_checked` (`None` iff sizes overflow), `decode_trace`, `trace_to_text` (WEST text `s1,0s`, spec `trace_text`). |
 
 ## Design of the fast version

@@ -29,6 +29,10 @@ Practical knowledge about running Verus here. Add gotchas as you hit them
 - `scripts/verify.sh` → `cargo verus verify --workspace` (exit non-zero on any
   failure). Extra args go to `cargo verus verify`, e.g.
   `scripts/verify.sh -p mltl-core`.
+- `scripts/check.sh` (2026-11-16) runs everything: verify.sh, plain build,
+  `cargo test --workspace --release`, `readme_links.py`, and the trust grep
+  (fails unless it finds exactly TB1, TB2). `--fresh` first uses a new
+  target dir so every crate prints its count (~10 min).
 - Workspace: root `Cargo.toml`, members `src/<crate>`. Each crate sets
   `[package.metadata.verus] verify = true` and `[lints] workspace = true`.
 - `vstd` comes from crates.io, pinned in `[workspace.dependencies]` to

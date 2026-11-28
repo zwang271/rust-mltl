@@ -8,16 +8,27 @@ Shared MLTL foundation: syntax, semantics, properties. Isabelle mapping:
 - `src/mltl.rs`: syntax (`Mltl<A>`, `implies_mltl`, `iff_mltl`,
   `atoms_mltl`), Isabelle-style helpers (`drop`, `nat_sub` and the drop
   lemmas), `semantics_mltl`, the `MLTL_Encoding.thy` examples.
-- `src/properties.rs` (~2400 lines): all of `MLTL_Properties.thy` and the
+- `src/properties.rs` (~1020 lines): all of `MLTL_Properties.thy`;
+  `spinoff_prover` on `release_until_dual2` and
+  `convert_nnf_preserves_semantics`. It ends with `pub use
+  crate::properties_extended::*`, so `mltl_core::properties::*` still names
+  everything below.
+- `src/properties_extended.rs` (~1980 lines, split off 2026-11-17): the
   non-R2U2 parts of `MLTL_Properties_Extended.thy` (D17), including
-  `mltl_eval_spec` + `mltl_eval_correct` and executable `convert_nnf` /
-  `convert_bnf`. `spinoff_prover` on `release_until_dual2` and
-  `convert_nnf_preserves_semantics`.
+  `mltl_eval_spec` + `mltl_eval_correct`, executable `convert_nnf` /
+  `convert_bnf`, and the shared exec checks.
 - `src/mltl.rs` also has exec `clone_mltl`, `eq_mltl` and spec `take` (D35).
 - `src/mltl.rs` also has `size_mltl` (Isabelle's datatype `size`; D39).
+- `src/trace.rs` (moved from mltl-eval 2026-11-17, D34): exec `Trace =
+  [HashSet<usize>]`, spec `trace_view`, `lemma_suffix_clamp`, `clamp_pos`.
+  mltl-eval re-exports it as `mltl_eval::trace`.
 - `src/parse_tree.rs`: `MltlParseTree<A, B>` (formula with data at every
   node) and its section of `MLTL_Properties_Extended.thy` (D39). Used by
   language partitioning (data = compositions); meant for R2U2 state too.
+- Shared exec checks at the end of `properties_extended.rs` (2026-11-17, D35):
+  `intervals_welldef_exec` (was in west, r2u2 as `intervals_welldef_ex`, and
+  mltl-sat as `check_welldef`) and `complen_exec` (was in mltl-sat). The old
+  paths stay as `pub use` re-exports, so no caller broke.
 - Exec `convert_nnf` / `convert_bnf` state their guarantees in `ensures`
   (normal form, same meaning, …; D37) and delegate the recursion to private
   `convert_nnf_unchecked` / `convert_bnf_unchecked`. `is_nnf` +

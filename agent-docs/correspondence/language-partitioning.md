@@ -82,3 +82,16 @@ Common divergences:
 | Isabelle | Rust | Notes |
 |---|---|---|
 | `nat_to_string`, `mltl_to_literal(_aux)`, `export_code` | — | PLANNED: use the verified printer of `mltl-parse` once it exists (T5.6). Tests use an unverified printer. |
+
+## Helpers not in Isabelle
+
+Each item below carries a one-line `///` doc saying what it states.
+
+| Isabelle | Rust | Note |
+|---|---|---|
+| — | `blocks.rs : Future_mltl_list_sat, Global_mltl_list_point_sat, Until_mltl_list_sat, Mighty_Release_mltl_list_sat, lemma_blocks_ok, and_ext_semantics` | helpers, not in Isabelle |
+| — | `disjoint.rs : Future_mltl_list_disjoint, Until_mltl_list_disjoint, Mighty_Release_mltl_list_disjoint, Global_mltl_list_point_disjoint, Global_mltl_decomp_disjoint` | helpers, not in Isabelle |
+| — | `exec.rs : exts_view, clone_vec_usize` | helpers, not in Isabelle |
+| — | `lists.rs : sat_some_single, sat_some_append, sat_some_concat` | helpers, not in Isabelle |
+| — | `structure.rs : ok_mono, ok_single, ok_append, ok_concat, ok_and_list, ok_global_list, ok_future_list, ok_until_list, ok_mighty_release_list, Global_mltl_decomp_ok` | helpers, not in Isabelle |
+| — | `union.rs : agrees_on_sub, future_piece_sat, until_piece_sat, release_piece_sat` | helpers, not in Isabelle |

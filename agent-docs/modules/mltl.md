@@ -44,8 +44,9 @@ Plain Rust (no `[package.metadata.verus]`; wrappers need no proof of their own),
   `None` → `TooLarge`), `monitor` (= `monitor_trace`), `Monitor`
   (new/step/verdicts/value_at), `value_at` (plain Rust reading of R2U2's
   `value_at` spec), `Verdict` = `r2u2::exec::ExVerdict`. Every wrapper
-  first runs `r2u2::exec_engine::intervals_welldef_ex` (`BadInterval` for
-  hand-built formulas). Tests: `tests/sat.rs` (SAT skipped without
+  first runs `mltl_core::properties::intervals_welldef_exec` (`BadInterval`
+  for hand-built formulas). `complen` (2026-11-17) = `complen_exec`, `None`
+  → `TooLarge`. Tests: `tests/sat.rs` (SAT skipped without
   CaDiCaL). west / mltl-sat / r2u2 now use `mltl` as a dev-dependency for
   their doc examples (mltl-sat's is `no_run`: needs CaDiCaL).
 - Not wrapped: top-down and bit-row evaluators, faithful `WEST_reg`.

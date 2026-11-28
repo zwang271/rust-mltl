@@ -9,10 +9,11 @@ Every trusted item in `rust-mltl/` code MUST appear here (AGENTS.md §4):
 | TB1 | `src/mltl-sat/src/solve.rs : run_solver` | `#[verifier::external_body]`, no `requires`/`ensures` | Only that it is memory safe and returns (it runs the `cadical` subprocess via `cadical.rs`). Nothing about its result: callers get an arbitrary `SolverOutput`. | Verus cannot verify process spawning or file I/O; with an empty contract no fact about the output enters the proofs. | Permanent while CaDiCaL runs as a subprocess. |
 | TB2 | `src/mltl-sat/src/solve.rs : now_ns` | `#[verifier::external_body]`, no `requires`/`ensures` | Only that reading the clock is memory safe and returns. Its value only fills `Timings` (benchmark data), never a proof. | `std::time::Instant` has no vstd spec. | Permanent. |
 
-Otherwise no `assume`/`admit`/`external*` in rust-mltl code (checked 2026-10-04).
+Otherwise no `assume`/`admit`/`external*` in rust-mltl code (checked 2026-10-04; grep rechecked 2026-11-17, still only TB1 and TB2).
 
 Reliance on vstd's trusted std specifications (not our trust, but recorded
-for visibility, D19): `mltl-eval` uses `Vec` and `std::collections::HashSet`
+for visibility, D19): `mltl-eval` and, since the trace view moved there
+(2026-11-17), `mltl-core/src/trace.rs` use `Vec` and `std::collections::HashSet`
 (`HashSet::contains` via `vstd::std_specs::hash` `assume_specification`,
 plus `group_hash_axioms`: `usize` obeys the key model, default hasher is
 valid). `#[verifier::spinoff_prover]` on two proofs in `properties.rs` is
@@ -41,8 +42,9 @@ parser stopped; a bug there shows as a wrong or panicking message. Also
 `src/mltl-parse/examples/check.rs` (CLI).
 
 Unverified front door: `src/mltl` (plain Rust crate, D47). Each fn is one
-call to a verified fn plus `&str`/`String` conversion; `Context::display`'s
-`String::from_utf8(..).expect` relies on the printer emitting ASCII (true
+call to a verified fn plus `&str`/`String` conversion; `Context::display` and
+`Context::west` convert printer bytes with the private `ascii` helper
+(`String::from_utf8`, panics on failure), relying on the printers emitting ASCII (true
 by construction; a violation would panic, not mislead). Its claims are the
 callees' `ensures`; nothing verified calls it. `#[derive(Debug)]` on
 `Mltl` and `MltlParseTree` (mltl-core) is formatting only.

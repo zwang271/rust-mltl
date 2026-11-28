@@ -114,6 +114,13 @@ for cross-references; give new entries the next free number (next: D56).
 
 ## Scope and order
 
+- **D57 — Formula learning lives in `src/mltl-learn`** (owner, 2026-11-08).
+  Rebuild of the owner's MLTL_Inference learner inside this workspace,
+  starting with bottom-up enumeration plus interval monotonicity (not a
+  port of the old beam search or genetic algorithm). Search is plain Rust;
+  every answer is rechecked by a verified evaluator; the monotonicity
+  lemmas that justify pruning are proved (Verus now, Isabelle later).
+
 - **D9 — Toolchain and in-place verification.** Latest Verus release for this
   repo. R2U2 and WEST will be verified in place as forks added as git
   submodules; the fork URLs are deferred by the owner (open question Q10).
@@ -367,3 +374,20 @@ for cross-references; give new entries the next free number (next: D56).
   proved: an error means no formula, and every position is inside the
   text; wording and position tested, not proved (owner chose "basic now,
   location later"). Expect iteration driven by the owner's use.
+
+## Quality plan API changes (appended 2026-11-17)
+
+- **D58 — Shared helpers moved to mltl-core; old names kept** (quality plan
+  B1, B2, C1, C3, C5; owner request 2026-11-16). Numbered D58, not D56,
+  because the header's "next: D56" is out of step with D57 (left to the
+  learner session). `intervals_welldef_exec` and `complen_exec` now live in
+  mltl-core (`properties_extended.rs`); west, r2u2 (`intervals_welldef_ex`)
+  and mltl-sat (`check_welldef`, `complen_exec`) keep their old public
+  names as `pub use` re-exports. New front-door `mltl::complen`. The trace
+  view (`trace.rs`) moved from mltl-eval to mltl-core, completing D34;
+  `mltl_eval::trace` is a glob re-export. `min_nat` joined `max_nat` in
+  mltl-core. `properties.rs` is split, with `properties_extended.rs`
+  re-exported, so `mltl_core::properties::*` is unchanged. `monitor_trace`
+  and `Atoms::print_trace` take slices. Not done, waiting on the owner
+  (Q17): deleting `numbered_trace` (C1b) and renaming r2u2 `_ex` → `_exec`
+  (C4).

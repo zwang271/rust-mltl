@@ -64,14 +64,15 @@ local `ROOT/isabelle` R2U2 theories — guides what later milestones rely on.
 | `semantics_of_not_a_lteq_b`, `..._b2` | same | proof | | |
 | `MLTL_induct` | `mltl_induct` | proof | 0/0/0/0 | Induction rule → lemma over `p: spec_fn(Mltl<A>) -> bool`; each Isabelle case is a quantified `requires`. PProp phrased with `semantic_equiv`. |
 | `nnf_induct` | `nnf_induct` | proof | 2/0/0/0 | Same encoding; NNF assumption as `f == convert_nnf(init_f)` with explicit `init_f`. |
-| — | `max_nat`, `lemma_first_failure` | spec/proof | | Helpers, not in Isabelle. |
+| — | `max_nat`, `min_nat` (Isabelle `max`/`min` on `nat`; `min_nat` moved from r2u2 2026-11-17), `lemma_first_failure` | spec/proof | | Helpers, not in Isabelle. |
 
 ## MLTL_Properties_Extended.thy (unpublished, `REU/isabelle/`)
 
 Source: `REU/isabelle/MLTL_Properties_Extended.thy` at commit `14fdbbe`
 (2479 lines; `REU` defined in `project/sources.md`). Not the same file as
 `ROOT/isabelle/MLTL_Properties_Extended.thy` (older, 583 lines). Ported into
-`properties.rs` (owner request 2026-10-02, D17). All rows VERIFIED
+`properties.rs`, since 2026-11-17 `properties_extended.rs` (re-exported by
+`properties.rs`; owner request 2026-10-02, D17). All rows VERIFIED
 2026-10-02 (crate 127 items, ~3 s). Isabelle imports formula progression,
 but nothing ported here uses it.
 
@@ -87,7 +88,7 @@ but nothing ported here uses it.
 | `mltl_parse_tree_preserves_size`, `mltl_parse_tree_{true,…,release}_inv` | same | proof | `obtains` → `ensures t is Not && phi == …(*t->Not_1)` etc. |
 | — | `mltl_parse_tree_to_mltl_map_aux_data` | proof | Not in Isabelle: data maps keep the formula. |
 
-**r2u2 form** (ported 2026-10-04 for M8, `properties.rs`; VERIFIED, Verus
+**r2u2 form** (ported 2026-10-04 for M8, now `properties_extended.rs`; VERIFIED, Verus
 0.2026.09.27.3cf1832, mltl-core 160 verified):
 
 | Isabelle | Rust | Kind | Notes |

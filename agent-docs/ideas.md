@@ -162,3 +162,40 @@ rated each. Priorities are the owner's words. Nothing here is planned yet.
 Literature + local-repo survey of MLTL algorithms not yet mechanized
 (class 1) and related-logic algorithms with no MLTL version (class 2):
 `project/algorithm-survey.md`. Owner is choosing which to keep.
+
+## Highest-impact survey (2026-11-11, agent recommendation; owner has not rated)
+
+Asked for the 5 highest-value places to work. Ranked; none planned yet.
+
+1. **Verify the learner's signature engine** (`mltl-learn/src/sig.rs`). It
+   is in effect the shelved multi-trace bit-parallel evaluator (D28): truth
+   on every suffix of every trace by word operations. Spec `sig_ok` in the
+   style of `bottom_up.rs : sat_ok`, then the congruence "equal signatures
+   ⟹ interchangeable in any context" and the root thresholds
+   (`th_future/global/until/release`, from the `monotone.rs` lemmas). Gives
+   a verified batched evaluator, `eval_all`, and a proved "smallest
+   consistent formula" claim (today only the error count is verified).
+   Speed side: `shifts` materializes `hi + 1` vectors per operand; the
+   sliding-window fold of `project/m10-batched-eval.md` removes the factor.
+2. **SAT says nothing about short traces.** `solve`'s `Unsat` is
+   `!mltl_sat_len(f, complen f)` (traces of length ≥ complen). Read from
+   the contract, not run: `G[0,3] false` is `Unsat` yet the empty trace
+   satisfies it. Any `equivalent` / `implies` / `valid` / vacuity built on
+   it inherits the gap (same end-of-trace issue as the 4 FRET rules in
+   survey row 13c). Wanted: a length-exact encoding and `Unsat ⟺ !mltl_sat`,
+   then the SAT-derived family and prefix completion (`sat(progress(f, π))`).
+3. **R2U2 end of trace + speed.** `Monitor` has no finalization
+   (`project/martee-comparison.md`); a `finish` with "monitor + finish =
+   semantics at every position of the finite trace" joins the streaming and
+   finite-trace guarantees. Also: 6.5× slower than `r2u2_core`, causes never
+   profiled; the AND `max` latency property is unstated; the half-size rule
+   has no lower-bound proof (only "never beaten" in tests).
+4. **Verified simplifier with rules proved for all intervals.** `weaker` /
+   `weaker_sound` already prove one rule family; C2PO's 15 + 69 rules and
+   the FRET set (7 SMT timeouts, 4 wrong at end of trace) are the targets.
+5. **Evaluator tuning (T10.5) and one trace type.** Unchanged since
+   2026-10-05: 65 vs 36 ms, `from_sets` 97 vs 18 ms paid on every
+   `mltl::eval`; bit-row states would also remove R2U2's hash lookups.
+
+Runners-up: WEST merge by hashing + exec matcher; WEST-empty ⟺ SAT-unsat
+cross-check; diagnosing the `r2u2_core` `random2` wrong verdicts.

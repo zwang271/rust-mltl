@@ -84,3 +84,16 @@ diff test ⟹ `check_simp`, shift = `shift`, pad = `pad`; simplification
 and the temporal operators are proved only up to matching (D43). The
 top-level theorem (`fast_reg`) is `WEST_correct_pad`'s statement for the
 fast output. Design: `../modules/west.md`.
+
+## Helpers not in Isabelle
+
+Each item below carries a one-line `///` doc saying what it states.
+
+| Isabelle | Rust | Note |
+|---|---|---|
+| — | `bits.rs : lemma_bit_and, lemma_bit_or, lemma_bit_xor, lemma_bit_ones` | helpers, not in Isabelle |
+| — | `exec.rs : sview, tview, WEST_and_unfold, WEST_and_helper_unfold` | helpers, not in Isabelle |
+| — | `fast.rs : tview_p, words_for_exec, merge_step_match` | helpers, not in Isabelle |
+| — | `fast_reg.rs : max_us` | helpers, not in Isabelle |
+| — | `matching.rs : match_timestep_iff, west_match_single, west_match_cons, west_match_empty, regex_of_vars_append, regex_of_vars_drop_first` | helpers, not in Isabelle |
+| — | `packed_ops.rs : and_w, or_w, words_ok, single_w_correct, ones_w_correct` | helpers, not in Isabelle |

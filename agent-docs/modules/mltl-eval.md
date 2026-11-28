@@ -6,8 +6,10 @@ Executable, verified evaluation of MLTL formulas (D31). Depends on
 (algorithms), `benchmarks/README.md`.
 
 ## Files
-- `src/trace.rs`: `Trace = [HashSet<usize>]`, `trace_view` (spec),
-  `lemma_suffix_clamp`, `clamp_pos`.
+- `trace` module: since 2026-11-17 a re-export of `mltl_core::trace`
+  (`Trace = [HashSet<usize>]`, `trace_view`, `lemma_suffix_clamp`,
+  `clamp_pos`; D34), so `mltl_eval::trace::*` and `mltl_eval::Trace` still
+  resolve.
 - `src/atom_read.rs`: trait `AtomRead` (spec `view_trace`, `inv`; exec
   `len`, `push_row`), implemented for `[HashSet<usize>]`.
 - `src/bit_trace.rs`: `BitTrace { len, rows: Vec<Vec<u64>> }`; meaning defined
