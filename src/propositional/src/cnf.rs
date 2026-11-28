@@ -65,6 +65,7 @@ pub open spec fn form_of_cnf<A>(f: Seq<Seq<Literal<A>>>) -> Formula<A> {
     big_and(f.map_values(|c: Seq<Literal<A>>| disj_of_clause(c)))
 }
 
+/// Helper, not in Isabelle: `form_of_lit(l)` holds exactly when the literal does.
 pub proof fn form_of_lit_semantics<A>(v: spec_fn(A) -> bool, l: Literal<A>)
     ensures
         formula_semantics(v, form_of_lit(l)) == lit_semantics(v, l),
@@ -72,6 +73,7 @@ pub proof fn form_of_lit_semantics<A>(v: spec_fn(A) -> bool, l: Literal<A>)
     reveal_with_fuel(formula_semantics, 3);
 }
 
+/// Helper, not in Isabelle: `disj_of_clause(c)` holds exactly when the clause does.
 pub proof fn disj_of_clause_semantics<A>(v: spec_fn(A) -> bool, c: Seq<Literal<A>>)
     ensures
         formula_semantics(v, disj_of_clause(c)) == clause_semantics(v, c),

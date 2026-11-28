@@ -1,6 +1,7 @@
 //! The operators of one node (Isabelle `R2U2_Operators.thy`): what a node
 //! does with its own queue and its children's queues in one pass.
 use vstd::prelude::*;
+use mltl_core::properties::*;
 use crate::verdict::*;
 use crate::scq::*;
 use crate::observer::*;
@@ -60,14 +61,6 @@ pub open spec fn not_core(parent: Scq, data: Option<Verdict>, progress: LoopProg
     }
 }
 
-pub open spec fn min_nat(x: nat, y: nat) -> nat {
-    if x <= y { x } else { y }
-}
-
-pub open spec fn max_nat(x: nat, y: nat) -> nat {
-    if x >= y { x } else { y }
-}
-
 /// `AND parent_Q left_Q right_Q progress`: read both children at the
 /// parent's `next_time`. Both true: true up to the earlier timestamp. Both
 /// false: false up to the later one. Otherwise a false side decides:
@@ -98,6 +91,7 @@ pub open spec fn and_core(parent: Scq, lread: Option<Verdict>, rread: Option<Ver
     }
 }
 
+/// Helper, not in Isabelle: `propagate_progress` of two results, unfolded.
 pub proof fn lemma_propagate_progress_2(p: LoopProgress, q: LoopProgress)
     ensures
         propagate_progress(seq![p, q]) == (if p == LoopProgress::ReloopNoProgress && q == LoopProgress::ReloopNoProgress {
@@ -176,6 +170,7 @@ pub open spec fn until_core(parent: Scq, lread: Option<Verdict>, rread: Option<V
     }
 }
 
+/// Helper, not in Isabelle: `propagate_progress` of three results, unfolded.
 pub proof fn lemma_propagate_progress_3(p: LoopProgress, q: LoopProgress, r: LoopProgress)
     ensures
         propagate_progress(seq![p, q, r]) == (if p == LoopProgress::ReloopNoProgress && q == LoopProgress::ReloopNoProgress
@@ -190,6 +185,7 @@ pub proof fn lemma_propagate_progress_3(p: LoopProgress, q: LoopProgress, r: Loo
     lemma_propagate_progress_2(q, r);
 }
 
+/// Helper, not in Isabelle: `propagate_progress` of one result, unfolded.
 pub proof fn lemma_propagate_progress_1(p: LoopProgress)
     ensures
         propagate_progress(seq![p]) == (if p == LoopProgress::ReloopNoProgress {

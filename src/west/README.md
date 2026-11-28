@@ -20,19 +20,19 @@ exactly when it fits one of the three.
 returns `None` only when the formula is too large for machine words. Its
 `ensures` clause is the guarantee: every regex has `complen φ` steps, and
 for intervals with `a ≤ b`, a trace at least
-[`complen_mltl`](../mltl-core/src/properties.rs#L758)`(φ)` steps long satisfies `φ`
-([`semantics_mltl`](../mltl-core/src/mltl.rs#L164)) exactly when it
+[`complen_mltl`](../mltl-core/src/properties.rs#L775)`(φ)` steps long satisfies `φ`
+([`semantics_mltl`](../mltl-core/src/mltl.rs#L166)) exactly when it
 matches one of the regexes ([`west_match`](src/algorithms.rs#L106)).
 [`trace_to_text`](src/api.rs#L221) prints a regex in the format above.
 
 ## Two versions
 
-- **Faithful:** [`WEST_reg`](src/exec.rs#L1331) and
-  [`simp_pad_WEST_reg`](src/exec.rs#L1359) compute exactly what Isabelle's
+- **Faithful:** [`WEST_reg`](src/exec.rs#L1338) and
+  [`simp_pad_WEST_reg`](src/exec.rs#L1366) compute exactly what Isabelle's
   definitions compute ([`WEST_reg_spec`](src/algorithms.rs#L605)). This is
   checked against Isabelle's own exported code in
   [`differential/`](differential/).
-- **Fast:** [`fast_reg`](src/fast_reg.rs#L757) packs each regex into
+- **Fast:** [`fast_reg`](src/fast_reg.rs#L758) packs each regex into
   64-bit words and simplifies in a different order. Its regexes are not
   Isabelle's list, but they describe the same traces. That is the theorem
   in its `ensures`. Benchmarks: [`benchmarks/`](benchmarks/).

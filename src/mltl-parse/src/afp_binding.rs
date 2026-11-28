@@ -11,8 +11,11 @@ use crate::printer::*;
 
 verus! {
 
+/// Helper, not in Isabelle: the atom named `p` (the AFP binding examples' `Prop_mltl p`).
 pub open spec fn p() -> SpecFormula { Mltl::Prop(seq![112u8]) }
+/// Helper, not in Isabelle: the atom named `q`.
 pub open spec fn q() -> SpecFormula { Mltl::Prop(seq![113u8]) }
+/// Helper, not in Isabelle: the atom named `r`.
 pub open spec fn r() -> SpecFormula { Mltl::Prop(seq![114u8]) }
 
 /// A one-letter lowercase name other than `t`, `f` is a valid name.
@@ -43,8 +46,11 @@ proof fn lemma_pqr_valid()
     lemma_letter_name(114);
 }
 
+/// Helper, not in Isabelle: the name token `p`.
 pub open spec fn tp() -> SpecToken { Token::Name(seq![112u8]) }
+/// Helper, not in Isabelle: the name token `q`.
 pub open spec fn tq() -> SpecToken { Token::Name(seq![113u8]) }
+/// Helper, not in Isabelle: the name token `r`.
 pub open spec fn tr() -> SpecToken { Token::Name(seq![114u8]) }
 
 /// `Not p And q = And_mltl (Not_mltl p) q`: `!p & q`.

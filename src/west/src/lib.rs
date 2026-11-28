@@ -12,7 +12,7 @@
 //! verified parser (via the `mltl` front-door crate):
 //!
 //! ```
-//! use west::api::{fast_reg_checked, trace_to_text};
+//! use west::{fast_reg_checked, trace_to_text};
 //!
 //! let mut cx = mltl::Context::new();
 //! let f = cx.parse_formula("a U[0,2] b")?;   // a is atom 0, b is atom 1
@@ -45,3 +45,7 @@ pub mod packed_ops;
 pub mod fast;
 pub mod fast_reg;
 pub mod api;
+
+// The main executable entry points, so users need not know the module layout.
+pub use api::{fast_reg_checked, trace_to_text};
+pub use fast::Packed;

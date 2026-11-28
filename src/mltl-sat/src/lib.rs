@@ -11,7 +11,7 @@
 //! parser (via the `mltl` front-door crate):
 //!
 //! ```no_run
-//! use mltl_sat::solve::{solve, Answer};
+//! use mltl_sat::{solve, Answer};
 //!
 //! let mut cx = mltl::Context::new();
 //! let f = cx.parse_formula("F[0,3] (request & G[1,2] !grant)")?;
@@ -38,3 +38,6 @@ pub mod table;
 pub mod encode;
 pub mod solve;
 pub mod cadical;
+
+// The main executable entry points, so users need not know the module layout.
+pub use solve::{solve, Answer};

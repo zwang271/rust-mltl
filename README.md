@@ -11,6 +11,25 @@ and conformance-testing against the real tools. This project instead puts the
 proofs directly on fast Rust code — including, later, the real R2U2
 monitor — so the code that runs is the code that is verified.
 
+## Quick start
+
+```rust
+let mut cx = mltl::Context::new();
+let f = cx.parse_formula("G[0,2] (request -> F[0,1] grant)")?;
+let trace = cx.parse_trace("[{request}, {grant}, {}]")?;
+let g = cx.parse_formula("F[0,2] grant")?;
+
+mltl::eval(&f, &trace);                                    // true
+cx.display(&mltl::nnf(&mltl::progress(&f, &trace[..1])));  // F[0,0] grant & G[0,1] (!request | F[0,1] grant)
+mltl::partition(&g, 1, 1)?;                                // F[0,0] grant, G[0,0] !grant & F[1,1] grant, ...
+cx.west(&g)?;                                              // "# grant\ns,s,1\ns,1,s\n1,s,s\n"
+mltl::monitor(&f, &trace)?;                                // R2U2's verdicts, each proved right
+mltl::sat(&f)?;                                            // Sat(a trace), Unsat or Unknown (needs CaDiCaL)
+```
+
+A longer tour, as a separate project would use the library:
+[`example/`](example/) (`cd example && cargo run`).
+
 ## What's covered
 
 | Component | Isabelle source | Crate | State |
@@ -34,7 +53,18 @@ every algorithm above.
   `README.md` explaining what it does and which Isabelle theory it follows.
 - [`agent-docs/`](agent-docs/) — working notes maintained by AI coding agents. Not intended
   for human reading.
+- [`example/`](example/) — a small project that uses the library from outside.
+- [`scripts/`](scripts/) — proof and link checks.
+- [`external/`](external/) — other tools we benchmark against, as git submodules.
 - [`AGENTS.md`](AGENTS.md) — rules for AI agents working in this folder.
+
+## Building and checking
+
+`cargo test --workspace --release` runs the tests with stable Rust.
+[`scripts/verify.sh`](scripts/verify.sh) checks every proof (about
+ten minutes; needs Verus 0.2026.09.27 and Rust 1.98.1).
+[`scripts/check.sh`](scripts/check.sh) runs both and the link check.
+Satisfiability also needs the SAT solver CaDiCaL on the `PATH`.
 
 ## Status
 

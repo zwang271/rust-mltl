@@ -2,9 +2,9 @@
 //! `Rewrite_Rules_and_Proofs.thy` "Snoc Style", `R2U2_Function.thy`).
 //!
 //! The formula is a parse tree with a queue and an observer at every node.
-//! One pass ([`mltl_update`]) runs every node, children first. Each time
+//! One pass (`mltl_update`) runs every node, children first. Each time
 //! step does a first pass and then repeats passes while some node made
-//! progress ([`r2u2_engine_step`]). [`r2u2`] runs a whole trace and returns
+//! progress (`r2u2_engine_step`). `r2u2` runs a whole trace and returns
 //! the root's history.
 use vstd::prelude::*;
 use mltl_core::mltl::*;
@@ -76,6 +76,7 @@ pub open spec fn get_execution_sequence<A>(t: Tree<A>) -> Seq<Verdict> {
     get_scq_from_tree(t).all_values
 }
 
+/// Helper, not in Isabelle: the node data with its queue replaced by `q`.
 pub open spec fn with_scq(d: NodeData, q: Scq) -> NodeData {
     NodeData { scq: q, obs: d.obs }
 }
@@ -150,9 +151,9 @@ pub open spec fn wpd<A>(f: Mltl<A>) -> nat
     match f {
         Mltl::True | Mltl::False | Mltl::Prop(_) => 0,
         Mltl::Not(phi) => wpd(*phi),
-        Mltl::And(phi, psi) | Mltl::Or(phi, psi) => crate::operators::max_nat(wpd(*phi), wpd(*psi)),
+        Mltl::And(phi, psi) | Mltl::Or(phi, psi) => max_nat(wpd(*phi), wpd(*psi)),
         Mltl::Future(_, b, phi) | Mltl::Global(_, b, phi) => (b + wpd(*phi)) as nat,
-        Mltl::Until(phi, _, b, psi) | Mltl::Release(phi, _, b, psi) => (b + crate::operators::max_nat(wpd(*phi), wpd(*psi))) as nat,
+        Mltl::Until(phi, _, b, psi) | Mltl::Release(phi, _, b, psi) => (b + max_nat(wpd(*phi), wpd(*psi))) as nat,
     }
 }
 
@@ -164,9 +165,9 @@ pub open spec fn bpd<A>(f: Mltl<A>) -> nat
     match f {
         Mltl::True | Mltl::False | Mltl::Prop(_) => 0,
         Mltl::Not(phi) => bpd(*phi),
-        Mltl::And(phi, psi) | Mltl::Or(phi, psi) => crate::operators::min_nat(bpd(*phi), bpd(*psi)),
+        Mltl::And(phi, psi) | Mltl::Or(phi, psi) => min_nat(bpd(*phi), bpd(*psi)),
         Mltl::Future(a, _, phi) | Mltl::Global(a, _, phi) => (a + bpd(*phi)) as nat,
-        Mltl::Until(phi, a, _, psi) | Mltl::Release(phi, a, _, psi) => (a + crate::operators::min_nat(bpd(*phi), bpd(*psi))) as nat,
+        Mltl::Until(phi, a, _, psi) | Mltl::Release(phi, a, _, psi) => (a + min_nat(bpd(*phi), bpd(*psi))) as nat,
     }
 }
 

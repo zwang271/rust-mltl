@@ -14,10 +14,12 @@ use crate::simp::*;
 
 verus! {
 
+/// Helper, not in Isabelle: word-wise AND of two packed word sequences.
 pub open spec fn and_w(x: Seq<u64>, y: Seq<u64>) -> Seq<u64> {
     Seq::new(x.len(), |k: int| x[k] & y[k])
 }
 
+/// Helper, not in Isabelle: word-wise OR of two packed word sequences.
 pub open spec fn or_w(x: Seq<u64>, y: Seq<u64>) -> Seq<u64> {
     Seq::new(x.len(), |k: int| x[k] | y[k])
 }
@@ -27,6 +29,7 @@ pub open spec fn word_ok(z: u64) -> bool {
     ((z | (z >> 1u64)) & LO) == LO
 }
 
+/// Helper, not in Isabelle: `word_ok` holds for every word.
 pub open spec fn words_ok(z: Seq<u64>) -> bool {
     forall|k: int| 0 <= k < z.len() ==> #[trigger] word_ok(z[k])
 }
@@ -764,6 +767,7 @@ pub open spec fn single_w(n: nat, p: nat, bits: u64) -> Seq<u64> {
     Seq::new(words_for(n, 1), |k: int| if k == p / 32 { set_pair((p % 32) as u64, bits) } else { !0u64 })
 }
 
+/// Helper, not in Isabelle: `single_w(n, p, bits)` is a well-formed one-state packed trace, all `S` except atom `p`.
 pub proof fn single_w_correct(n: nat, p: nat, bits: u64)
     requires
         n >= 1,
@@ -812,6 +816,7 @@ pub open spec fn ones_w(w: nat) -> Seq<u64> {
     Seq::new(w, |k: int| !0u64)
 }
 
+/// Helper, not in Isabelle: `ones_w` is a well-formed packed trace that stands for the all-`S` trace.
 pub proof fn ones_w_correct(n: nat, len: nat)
     requires
         n >= 1,

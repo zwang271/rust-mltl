@@ -11,9 +11,8 @@
 //! the verified parser (via the `mltl` front-door crate):
 //!
 //! ```
-//! use formula_progression::extended::prog;
-//! use formula_progression::algorithm::formula_progression;
-//! use mltl_core::mltl::Mltl;
+//! use formula_progression::{formula_progression, prog};
+//! use mltl_core::Mltl;
 //!
 //! let mut cx = mltl::Context::new();
 //! let f = cx.parse_formula("G[0,3] p")?;
@@ -40,3 +39,7 @@ pub mod algorithm;
 pub mod correctness;
 pub mod simp;
 pub mod extended;
+
+// The main executable entry points, so users need not know the module layout.
+pub use extended::{prog, prog_owned};
+pub use algorithm::formula_progression;

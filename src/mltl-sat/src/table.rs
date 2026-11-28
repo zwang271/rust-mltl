@@ -33,6 +33,7 @@ pub open spec fn node_ok(nodes: Seq<Node>, sub: Seq<Mltl<usize>>, i: int) -> boo
     }
 }
 
+/// Helper, not in Isabelle: the hash-consing table invariant (entries describe `sub[i]`, children earlier, `sub` injective).
 pub open spec fn table_ok(nodes: Seq<Node>, sub: Seq<Mltl<usize>>) -> bool {
     &&& nodes.len() == sub.len()
     &&& forall|i: int| 0 <= i < nodes.len() ==> #[trigger] node_ok(nodes, sub, i)
@@ -45,6 +46,7 @@ pub struct Table {
     pub sub: Ghost<Seq<Mltl<usize>>>,
 }
 
+/// Helper, not in Isabelle: table extension is transitive.
 pub proof fn extends_trans(t0: &Table, t1: &Table, t2: &Table)
     requires
         t1.extends(t0),
@@ -60,6 +62,7 @@ pub proof fn extends_trans(t0: &Table, t1: &Table, t2: &Table)
 }
 
 impl Table {
+    /// Helper, not in Isabelle: `table_ok` for this table.
     pub open spec fn ok(&self) -> bool {
         table_ok(self.nodes@, self.sub@)
     }
@@ -315,6 +318,7 @@ pub open spec fn table_props(nodes: Seq<Node>) -> Set<usize>
     }
 }
 
+/// Helper, not in Isabelle: `table_props` holds exactly the atoms of the table's `Prop` nodes.
 pub proof fn table_props_contains(nodes: Seq<Node>, p: usize)
     ensures
         table_props(nodes).contains(p) == exists|j: int| 0 <= j < nodes.len() && nodes[j] == Node::Prop(p),
@@ -379,47 +383,10 @@ pub proof fn atoms_in_table(nodes: Seq<Node>, sub: Seq<Mltl<usize>>, i: int)
     }
 }
 
-/// Executable `complen_mltl` (`None` on overflow).
-pub fn complen_exec(f: &Mltl<usize>) -> (r: Option<usize>)
-    ensures
-        r is Some ==> r->0 as nat == complen_mltl(*f),
-    decreases *f,
-{
-    match f {
-        Mltl::True | Mltl::False | Mltl::Prop(_) => Some(1),
-        Mltl::Not(g) => complen_exec(g),
-        Mltl::And(g, h) | Mltl::Or(g, h) => {
-            let x = complen_exec(g)?;
-            let y = complen_exec(h)?;
-            Some(if x >= y { x } else { y })
-        },
-        Mltl::Future(_, b, g) | Mltl::Global(_, b, g) => {
-            let x = complen_exec(g)?;
-            b.checked_add(x)
-        },
-        Mltl::Until(g, _, b, h) | Mltl::Release(g, _, b, h) => {
-            let x = complen_exec(g)?;
-            let y = complen_exec(h)?;
-            let x1 = if x >= 1 { x - 1 } else { 0 };
-            let m = if x1 >= y { x1 } else { y };
-            b.checked_add(m)
-        },
-    }
-}
-
-/// Executable `intervals_welldef`.
-pub fn check_welldef(f: &Mltl<usize>) -> (r: bool)
-    ensures
-        r == intervals_welldef(*f),
-    decreases *f,
-{
-    match f {
-        Mltl::True | Mltl::False | Mltl::Prop(_) => true,
-        Mltl::Not(g) => check_welldef(g),
-        Mltl::And(g, h) | Mltl::Or(g, h) => check_welldef(g) && check_welldef(h),
-        Mltl::Future(a, b, g) | Mltl::Global(a, b, g) => *a <= *b && check_welldef(g),
-        Mltl::Until(g, a, b, h) | Mltl::Release(g, a, b, h) => *a <= *b && check_welldef(g) && check_welldef(h),
-    }
-}
-
 } // verus!
+
+/// Old name of `mltl_core::properties::intervals_welldef_exec`, kept for existing callers.
+pub use mltl_core::properties::intervals_welldef_exec as check_welldef;
+
+/// Moved to mltl-core; this path is kept for existing callers.
+pub use mltl_core::properties::complen_exec;

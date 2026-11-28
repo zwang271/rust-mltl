@@ -20,12 +20,12 @@ the splitting recurses into subformulas.
 
 ## Start here
 
-**[`LP_mltl`](src/exec.rs#L724)** is the function to use. It takes an
+**[`LP_mltl`](src/exec.rs#L713)** is the function to use. It takes an
 extended formula (an MLTL formula with a composition on every `F`, `G`, `U`,
 `R`; type [`MltlExtExec`](src/exec.rs#L23)) and the depth `k`, and returns a
 list of plain MLTL formulas. Its `ensures` clause is the correctness
 statement. If the intervals are well formed and every composition fits its
-interval ([`check_lp_input`](src/exec.rs#L852) decides this), then:
+interval ([`check_lp_input`](src/exec.rs#L841) decides this), then:
 
 - the result is exactly what Isabelle's `LP_mltl φ k` computes;
 - **union:** on every trace at least `wpd φ` long, `φ` holds iff some
@@ -35,7 +35,7 @@ interval ([`check_lp_input`](src/exec.rs#L852) decides this), then:
 
 ## What the guarantees mean
 
-"Holds" is [`semantics_mltl`](../mltl-core/src/mltl.rs#L164), the AFP
+"Holds" is [`semantics_mltl`](../mltl-core/src/mltl.rs#L166), the AFP
 semantics of MLTL. The other terms:
 [`wpd_mltl`](src/ext.rs#L349) (the trace length the theorems need),
 [`intervals_welldef`](../mltl-core/src/properties.rs#L17) (every `[a,b]`
@@ -52,11 +52,11 @@ at every node) with the composition as data
 
 ## Key theorems
 
-- [`LP_mltl_language_union`](src/union.rs#L394) and
-  [`LP_mltl_language_union_explicit`](src/union.rs#L360): the union theorem.
-- [`LP_mltl_language_disjoint`](src/disjoint.rs#L635) (all-ones
+- [`LP_mltl_language_union`](src/union.rs#L398) and
+  [`LP_mltl_language_union_explicit`](src/union.rs#L364): the union theorem.
+- [`LP_mltl_language_disjoint`](src/disjoint.rs#L640) (all-ones
   compositions, any `k`) and
-  [`LP_mltl_language_disjoint_k1`](src/disjoint.rs#L649) (any compositions,
+  [`LP_mltl_language_disjoint_k1`](src/disjoint.rs#L654) (any compositions,
   `k = 1`): the disjointness theorems.
 
 Every other definition and lemma of the AFP entry is ported or replaced by a

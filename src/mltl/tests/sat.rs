@@ -1,14 +1,10 @@
 //! The SAT wrapper end to end (needs CaDiCaL; skipped without it).
 use mltl::{Context, Sat};
-
-fn have_cadical() -> bool {
-    let bin = std::env::var("CADICAL").unwrap_or_else(|_| "cadical".to_string());
-    std::process::Command::new(bin).arg("--version").output().is_ok()
-}
+use mltl_sat::cadical::cadical_available;
 
 #[test]
 fn sat_and_unsat() {
-    if !have_cadical() {
+    if !cadical_available() {
         eprintln!("cadical not found; skipped");
         return;
     }

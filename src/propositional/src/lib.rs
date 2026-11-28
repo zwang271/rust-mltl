@@ -11,3 +11,6 @@ pub mod cnf;
 pub mod dimacs;
 pub mod lrat;
 pub mod lrat_text;
+
+// The main executable entry points, so users need not know the module layout.
+pub use lrat::check_lrat;

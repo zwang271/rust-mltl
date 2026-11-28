@@ -40,12 +40,14 @@ pub enum CsvError {
 /// Space or tab.
 pub open spec fn is_blank(c: u8) -> bool { c == 32 || c == 9 }
 
+/// Helper, not in Isabelle: `s` without leading spaces and tabs.
 pub open spec fn trim_start(s: Seq<u8>) -> Seq<u8>
     decreases s.len(),
 {
     if s.len() > 0 && is_blank(s[0]) { trim_start(s.drop_first()) } else { s }
 }
 
+/// Helper, not in Isabelle: `s` without trailing spaces and tabs.
 pub open spec fn trim_end(s: Seq<u8>) -> Seq<u8>
     decreases s.len(),
 {
@@ -79,6 +81,7 @@ pub open spec fn lines(s: Seq<u8>) -> Seq<Seq<u8>> {
     split(s, 10).map_values(|l: Seq<u8>| strip_cr(l))
 }
 
+/// Helper, not in Isabelle: the line holds only spaces and tabs.
 pub open spec fn blank(l: Seq<u8>) -> bool {
     trim(l).len() == 0
 }
@@ -103,6 +106,7 @@ pub open spec fn header(l: Seq<u8>) -> Option<Seq<Seq<u8>>> {
     }
 }
 
+/// Helper, not in Isabelle: the cell is `0` or `1`.
 pub open spec fn is_value(c: Seq<u8>) -> bool {
     c == seq![48u8] || c == seq![49u8]
 }

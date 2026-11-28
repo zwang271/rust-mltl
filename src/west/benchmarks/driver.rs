@@ -8,12 +8,16 @@
 //! `proto_quad`), each changing one design choice to upstream's.
 //! Usage: west_bench <impl> <file> [start-index]
 #[path = "proto.rs"]
+#[allow(dead_code)] // `decode` is used only by tests/proto.rs
 mod proto;
 #[path = "ablation/restart.rs"]
+#[allow(dead_code)] // `decode` is used only by tests/proto.rs
 mod proto_restart;
 #[path = "ablation/toplen.rs"]
+#[allow(dead_code)] // `decode` is used only by tests/proto.rs
 mod proto_toplen;
 #[path = "ablation/quad.rs"]
+#[allow(dead_code)] // `decode` is used only by tests/proto.rs
 mod proto_quad;
 
 use std::io::Write;

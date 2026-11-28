@@ -60,7 +60,7 @@ fn random_formula(g: &mut Lcg, depth: u32, atoms: u64) -> Mltl<usize> {
     }
     let a = g.next(3) as usize;
     let b = a + g.next(2) as usize;
-    let mut sub = |g: &mut Lcg| random_formula(g, depth - 1, atoms);
+    let sub = |g: &mut Lcg| random_formula(g, depth - 1, atoms);
     match g.next(8) {
         0 | 7 => Mltl::Not(bx(sub(g))),
         1 => { let x = sub(g); Mltl::And(bx(x), bx(sub(g))) }

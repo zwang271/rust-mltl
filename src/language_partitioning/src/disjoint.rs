@@ -30,6 +30,7 @@ pub open spec fn point_or_single<A>(d: Seq<MltlExt<A>>, lo: usize, hi: usize, pi
     d.len() <= 1 || (lo == hi && pi.len() > lo && disjoint_on(d, drop(pi, lo as nat)))
 }
 
+/// Helper, not in Isabelle: `Future_mltl_list D` is pairwise disjoint under `point_or_single`.
 pub proof fn Future_mltl_list_disjoint<A>(d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<usize>, pi: Seq<Set<A>>)
     requires
         point_or_single(d, lo, hi, pi),
@@ -59,6 +60,7 @@ pub proof fn Future_mltl_list_disjoint<A>(d: Seq<MltlExt<A>>, lo: usize, hi: usi
     }
 }
 
+/// Helper, not in Isabelle: `Until_mltl_list` is pairwise disjoint under `point_or_single`.
 pub proof fn Until_mltl_list_disjoint<A>(phi: MltlExt<A>, d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<usize>, pi: Seq<Set<A>>)
     requires
         point_or_single(d, lo, hi, pi),
@@ -90,6 +92,7 @@ pub proof fn Until_mltl_list_disjoint<A>(phi: MltlExt<A>, d: Seq<MltlExt<A>>, lo
     }
 }
 
+/// Helper, not in Isabelle: `Mighty_Release_mltl_list` is pairwise disjoint under `point_or_single`.
 pub proof fn Mighty_Release_mltl_list_disjoint<A>(d: Seq<MltlExt<A>>, psi: MltlExt<A>, lo: usize, hi: usize, w: Seq<usize>, pi: Seq<Set<A>>)
     requires
         point_or_single(d, lo, hi, pi),
@@ -119,6 +122,7 @@ pub proof fn Mighty_Release_mltl_list_disjoint<A>(d: Seq<MltlExt<A>>, psi: MltlE
     }
 }
 
+/// Helper, not in Isabelle: on a single step `t`, `Global_mltl_list D` is disjoint when `D` is disjoint at `t`.
 pub proof fn Global_mltl_list_point_disjoint<A>(d: Seq<MltlExt<A>>, t: usize, w: Seq<usize>, pi: Seq<Set<A>>)
     requires
         pi.len() > t,
@@ -139,6 +143,7 @@ pub proof fn Global_mltl_list_point_disjoint<A>(d: Seq<MltlExt<A>>, t: usize, w:
     }
 }
 
+/// Helper, not in Isabelle: `Global_mltl_decomp` is disjoint when `D` is disjoint at every step of the interval.
 pub proof fn Global_mltl_decomp_disjoint<A>(d: Seq<MltlExt<A>>, a: usize, len: nat, l: Seq<usize>, pi: Seq<Set<A>>)
     requires
         a + len <= usize::MAX,

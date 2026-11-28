@@ -24,11 +24,13 @@ pub struct ExVerdict {
 }
 
 impl ExVerdict {
+    /// Helper, not in Isabelle: this executable verdict as a spec verdict.
     pub open spec fn vv(self) -> Verdict {
         Verdict { val: self.val, time: self.time as nat }
     }
 }
 
+/// Helper, not in Isabelle: `vv` lifted to `Option`.
 pub open spec fn opt_vv(o: Option<ExVerdict>) -> Option<Verdict> {
     match o {
         Some(v) => Some(v.vv()),
@@ -46,10 +48,12 @@ pub struct ExRing {
 }
 
 impl ExRing {
+    /// Helper, not in Isabelle: this executable ring as a spec `Ring`.
     pub open spec fn view(&self) -> Ring {
         Ring { slots: self.slots@.map_values(|o: Option<ExVerdict>| opt_vv(o)), write_ptr: self.write_ptr as nat }
     }
 
+    /// Helper, not in Isabelle: the ring has at least one slot and its write pointer is in range.
     pub open spec fn wf(&self) -> bool {
         self.slots.len() > 0 && self.write_ptr < self.slots.len()
     }
@@ -181,6 +185,7 @@ pub struct ExObserver {
 }
 
 impl ExObserver {
+    /// Helper, not in Isabelle: this executable observer as a spec `Observer`.
     pub open spec fn view(&self) -> Observer {
         Observer { lower_bound: self.lower_bound as nat, upper_bound: self.upper_bound as nat, last_edge: None,
             prev_verdict: opt_vv(self.prev_verdict) }
@@ -198,16 +203,19 @@ pub struct ExNode {
 }
 
 impl ExNode {
+    /// Helper, not in Isabelle: this executable node as a spec `RNode`.
     pub open spec fn view(&self) -> RNode {
         RNode { ring: self.ring.view(), all_values: self.all_values@, next_time: self.next_time as nat,
             rd_left: self.rd_left as nat, rd_right: self.rd_right as nat, obs: self.obs.view() }
     }
 
+    /// Helper, not in Isabelle: the node's ring is well formed.
     pub open spec fn wf(&self) -> bool {
         self.ring.wf()
     }
 }
 
+/// Helper, not in Isabelle: whether `p` is `ReloopNoProgress`.
 pub fn progress_rlnp(p: &LoopProgress) -> (r: bool)
     ensures
         r == (*p == LoopProgress::ReloopNoProgress),
@@ -249,6 +257,7 @@ pub fn propagate3(p: &LoopProgress, q: &LoopProgress, r: &LoopProgress) -> (res:
     }
 }
 
+/// Helper, not in Isabelle: a copy of `p`.
 pub fn copy_progress(p: &LoopProgress) -> (r: LoopProgress)
     ensures
         r == *p,

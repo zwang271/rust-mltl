@@ -196,6 +196,7 @@ pub proof fn semantics_future<A>(phi: Mltl<A>)
 // Well-definedness
 // ---------------------------------------------------------------------------
 
+/// Isabelle `formula_progression_well_definedness_preserved_len1` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_well_definedness_preserved_len1<A>(phi: Mltl<A>, s: Set<A>)
     requires
         intervals_welldef(phi),
@@ -238,6 +239,7 @@ pub proof fn formula_progression_well_definedness_preserved_len1<A>(phi: Mltl<A>
     }
 }
 
+/// Isabelle `formula_progression_well_definedness_preserved` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_well_definedness_preserved<A>(phi: Mltl<A>, tr: Seq<Set<A>>)
     requires
         intervals_welldef(phi),

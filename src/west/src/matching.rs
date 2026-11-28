@@ -30,6 +30,7 @@ pub open spec fn bit_ok(b: WestBit, v: bool) -> bool {
     (b == WestBit::One ==> v) && (b == WestBit::Zero ==> !v)
 }
 
+/// Helper, not in Isabelle: `match_timestep` holds exactly when every atom's bit is matched by the state.
 pub proof fn match_timestep_iff(state: Set<usize>, s: StateRegex)
     ensures
         match_timestep(state, s) <==> forall|x: int| 0 <= x < s.len() ==> bit_ok(#[trigger] s[x], atom_in(state, x)),
@@ -64,6 +65,7 @@ pub proof fn west_match_append(pi: WestTrace, l1: WestRegex, l2: WestRegex)
     }
 }
 
+/// Helper, not in Isabelle: a one-element regex list matches what its element matches.
 pub proof fn west_match_single(pi: WestTrace, t: TraceRegex)
     ensures
         west_match(pi, seq![t]) <==> match_regex(pi, t),
@@ -73,6 +75,7 @@ pub proof fn west_match_single(pi: WestTrace, t: TraceRegex)
     }
 }
 
+/// Helper, not in Isabelle: `[t] + rest` matches what `t` or `rest` matches.
 pub proof fn west_match_cons(pi: WestTrace, t: TraceRegex, rest: WestRegex)
     ensures
         west_match(pi, seq![t] + rest) <==> (match_regex(pi, t) || west_match(pi, rest)),
@@ -81,12 +84,14 @@ pub proof fn west_match_cons(pi: WestTrace, t: TraceRegex, rest: WestRegex)
     west_match_single(pi, t);
 }
 
+/// Helper, not in Isabelle: the empty regex list matches nothing.
 pub proof fn west_match_empty(pi: WestTrace)
     ensures
         !west_match(pi, Seq::<TraceRegex>::empty()),
 {
 }
 
+/// Helper, not in Isabelle: `WEST_regex_of_vars` is kept by appending two lists.
 pub proof fn regex_of_vars_append(l1: WestRegex, l2: WestRegex, n: nat)
     requires
         WEST_regex_of_vars(l1, n),
@@ -103,6 +108,7 @@ pub proof fn regex_of_vars_append(l1: WestRegex, l2: WestRegex, n: nat)
     }
 }
 
+/// Helper, not in Isabelle: `WEST_regex_of_vars` holds for the tail and the head of a nonempty list.
 pub proof fn regex_of_vars_drop_first(l: WestRegex, n: nat)
     requires
         WEST_regex_of_vars(l, n),

@@ -18,6 +18,7 @@ pub struct Regex {
     pub data: Vec<u64>, // count * w words
 }
 
+#[allow(clippy::manual_div_ceil)] // timed code kept as measured
 fn words_for(n: usize, len: usize) -> usize { (2 * n * len + 63) / 64 }
 
 impl Regex {

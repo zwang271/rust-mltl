@@ -28,6 +28,7 @@ pub open spec fn pnum(n: Seq<u8>) -> Option<nat> {
 /// The table: names (none of the form `pN`) and their numbers.
 pub type SpecTable = Seq<(Seq<u8>, usize)>;
 
+/// Helper, not in Isabelle: an executable name table read as a spec table.
 pub open spec fn table_view(t: Seq<(Vec<u8>, usize)>) -> SpecTable {
     t.map_values(|e: (Vec<u8>, usize)| (e.0@, e.1))
 }
@@ -42,6 +43,7 @@ pub open spec fn entry_index(t: SpecTable, n: Seq<u8>) -> int {
     choose|j: int| 0 <= j < t.len() && (#[trigger] t[j]).0 == n
 }
 
+/// Helper, not in Isabelle: the number the table gives name `n`, if any.
 pub open spec fn lookup(t: SpecTable, n: Seq<u8>) -> Option<usize> {
     if has_entry(t, n) { Some(t[entry_index(t, n)].1) } else { None }
 }
@@ -461,6 +463,7 @@ pub(crate) proof fn lemma_lookup_extends(t1: SpecTable, t2: SpecTable, lo: nat, 
     lemma_lookup_at(t2, lo, next, j);
 }
 
+/// Helper, not in Isabelle: `map_atoms` depends only on the numbering of the formula's own atoms.
 pub proof fn lemma_map_atoms_ext(f: SpecFormula, num1: spec_fn(Seq<u8>) -> usize, num2: spec_fn(Seq<u8>) -> usize)
     requires
         forall|n: Seq<u8>| #[trigger] atoms_mltl(f).contains(n) ==> num1(n) == num2(n),

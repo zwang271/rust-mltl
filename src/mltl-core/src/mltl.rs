@@ -110,6 +110,7 @@ pub open spec fn nat_sub(x: nat, y: nat) -> nat {
     }
 }
 
+/// Helper (Isabelle `List`: `length (drop i xs)`): `drop(pi, i)` has length `|pi| - i`, truncated at 0.
 pub proof fn lemma_drop_len<T>(pi: Seq<T>, i: nat)
     ensures
         drop(pi, i).len() == nat_sub(pi.len(), i),
@@ -140,6 +141,7 @@ pub proof fn lemma_drop_past_end<T>(pi: Seq<T>, i: nat)
     assert(drop(pi, pi.len()) =~= Seq::<T>::empty());
 }
 
+/// Helper (Isabelle `List`: `drop 0 xs = xs`): dropping nothing is the identity.
 pub proof fn lemma_drop_zero<T>(pi: Seq<T>)
     ensures
         drop(pi, 0) == pi,

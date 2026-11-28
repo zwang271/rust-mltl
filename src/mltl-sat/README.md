@@ -24,19 +24,19 @@ The only trusted pieces are [`run_solver`](src/solve.rs#L264), which runs
 CaDiCaL and promises nothing about its output, and
 [`now_ns`](src/solve.rs#L271), a clock read used only for the timings. `solve` is three steps:
 
-1. [`encode`](src/encode.rs#L1340) builds the CNF. Its `ensures`: the CNF
+1. [`encode`](src/encode.rs#L1360) builds the CNF. Its `ensures`: the CNF
    is satisfiable exactly when some trace of length `complen φ` satisfies
    `φ` (the counterpart of Isabelle's `mltl_dimacs_correct`).
-2. CaDiCaL runs ([`run_cadical`](src/cadical.rs#L23)) and returns a model
+2. CaDiCaL runs ([`run_cadical`](src/cadical.rs#L34)) and returns a model
    or an LRAT proof.
 3. [`decide`](src/solve.rs#L207) checks that output. Its `ensures`, about
    the encoded formula `φ`:
    - [`Answer`](src/solve.rs#L34) `Sat(π)`: `π` satisfies `φ`
-     ([`semantics_mltl`](../mltl-core/src/mltl.rs#L164)) and has length
-     [`complen_mltl`](../mltl-core/src/properties.rs#L758)`(φ)`. The
+     ([`semantics_mltl`](../mltl-core/src/mltl.rs#L166)) and has length
+     [`complen_mltl`](../mltl-core/src/properties.rs#L775)`(φ)`. The
      verified evaluator confirmed it.
    - `Answer::Unsat`: no trace of length `complen φ` satisfies `φ`
-     ([`mltl_sat_len`](../mltl-core/src/properties.rs#L2500)). The
+     ([`mltl_sat_len`](../mltl-core/src/properties_extended.rs#L1574)). The
      verified LRAT checker accepted CaDiCaL's proof against our own CNF, and
      step 1's guarantee carries that to `φ`.
    - `Answer::Unknown`: the solver's output did not check.
@@ -52,7 +52,7 @@ trusted: they can only turn an answer into `Unknown`.
 
 ## The Isabelle theorem
 
-[`soundness_fast_mltl_to_sat_root_complen`](src/fast.rs#L640): for
+[`soundness_fast_mltl_to_sat_root_complen`](src/fast.rs#L642): for
 well-formed intervals
 ([`intervals_welldef`](../mltl-core/src/properties.rs#L17)), `φ` is
 satisfiable at length `complen φ` iff the clauses
@@ -61,8 +61,8 @@ satisfiable at length `complen φ` iff the clauses
 [`fast_mltl_to_sat`](src/fast.rs#L93),
 [`get_associated_clauses_at_node`](src/fast.rs#L79),
 [`unroll_until`](src/fast.rs#L38). The two directions:
-[`trace_agrees_assign`](src/fast.rs#L423) and
-[`assign_agrees_trace`](src/fast.rs#L530).
+[`trace_agrees_assign`](src/fast.rs#L424) and
+[`assign_agrees_trace`](src/fast.rs#L531).
 
 The executable encoding gives each distinct subformula one variable per
 time step, as the Isabelle translation does, and encodes each Until

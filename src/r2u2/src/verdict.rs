@@ -3,8 +3,8 @@
 //! A queue's history is a list of verdicts with strictly increasing
 //! timestamps. Entry `<v, t>` says "the value is `v` at every time after the
 //! previous entry's timestamp, up to and including `t`" (aggregation).
-//! [`value_at`] reads that meaning back; [`deaggregate`] expands a stream
-//! into one verdict per time step, as Isabelle does; [`compact`] is R2U2's
+//! `value_at` reads that meaning back; `deaggregate` expands a stream
+//! into one verdict per time step, as Isabelle does; `compact` is R2U2's
 //! write-time compaction (merge with the previous entry when the value is
 //! the same).
 use vstd::prelude::*;
@@ -79,6 +79,7 @@ pub open spec fn value_at(h: Seq<Verdict>, j: nat) -> Option<bool> {
     }
 }
 
+/// Helper, not in Isabelle: `first_idx(s, j)` is the index of the first verdict with time at least `j`.
 pub proof fn lemma_first_idx(s: Seq<Verdict>, j: nat)
     ensures
         first_idx(s, j) <= s.len(),
@@ -374,6 +375,7 @@ pub open spec fn deaggregate(l: Seq<Verdict>) -> Seq<Verdict> {
     deaggregate_aux(l, 0)
 }
 
+/// Helper, not in Isabelle (for `deaggregate_timestamps`): `deaggregate_aux(l, s)` has one entry per time from `s` up to `next_after(l)`, entry `i` at time `s + i` with value `value_at(l, s + i)`.
 pub proof fn lemma_deaggregate_aux(l: Seq<Verdict>, s: nat)
     requires
         strictly_increasing(l),

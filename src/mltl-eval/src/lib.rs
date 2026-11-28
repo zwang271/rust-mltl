@@ -61,7 +61,8 @@
 // and fields look unused. Verus runs (`cfg(verus_only)`) still report them.
 #![cfg_attr(not(verus_only), allow(unused_imports, unused_variables, dead_code,
     while_true, non_shorthand_field_patterns))]
-pub mod trace;
+/// The trace view, now in mltl-core; this path is kept for existing callers.
+pub mod trace { pub use mltl_core::trace::*; }
 pub mod atom_read;
 pub mod bit_trace;
 pub mod top_down;

@@ -190,6 +190,9 @@ fn parses(text: &str) -> bool {
     crate::parse(text.as_bytes()).is_ok()
 }
 
+/// Two token tests and a width: an operator chain that needs parentheses.
+type Chain = (fn(&Token<Vec<u8>>) -> bool, fn(&Token<Vec<u8>>) -> bool, usize);
+
 /// A complete formula ends before token `k`, and token `k` cannot continue
 /// it. `open` is the unclosed `(`, if inside one.
 fn after_formula(src: &[u8], t: &Tokens, k: usize, open: Option<usize>, d: &mut Diagnostic) {
@@ -209,7 +212,7 @@ fn after_formula(src: &[u8], t: &Tokens, k: usize, open: Option<usize>, d: &mut 
         }
     }
     // Two `U`/`R`, or two `->`/`<->`, without parentheses.
-    let chain: Option<(fn(&Token<Vec<u8>>) -> bool, fn(&Token<Vec<u8>>) -> bool, usize)> =
+    let chain: Option<Chain> =
         if t.is(k, is_ur) { Some((is_ur, is_bool_op, 6)) }
         else if t.is(k, is_imp) { Some((is_imp, |_| false, 1)) }
         else { None };

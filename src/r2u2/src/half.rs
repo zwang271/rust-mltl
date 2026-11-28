@@ -2,21 +2,22 @@
 //!
 //! For a child `c` of a binary node, with `x = wpd(operands) − bpd(c)` and
 //! `y = wpd(sibling) − bpd(c)` (both cut at 0), the ring of `c` gets
-//! `⌈(x + y)/2⌉ + 1` slots ([`half_slack`]). When `c` is not the slower child
+//! `⌈(x + y)/2⌉ + 1` slots (`half_slack`). When `c` is not the slower child
 //! `x = y` and this is the time bound of `ring_sim.rs`. When it is (`x > y`),
-//! the bound comes from a potential ([`psi`]) of the reader's backlog:
+//! the bound comes from a potential (`psi`) of the reader's backlog:
 //!
 //! - the reader's current entry counts the steps left in it, every later
 //!   entry counts its length but at least 2, and the child's headroom up to
 //!   its coverage bound `cap` counts 1 per step;
 //! - a write of the child adds at most 1, and only when the reader already
-//!   has data ([`lemma_psi_write`]); a new time step adds at most 1
-//!   ([`lemma_psi_cap`]); every move of the reader takes at least 1 off
-//!   ([`lemma_psi_move`]);
+//!   has data (`lemma_psi_write`); a new time step adds at most 1
+//!   (`lemma_psi_cap`); every move of the reader takes at least 1 off
+//!   (`lemma_psi_move`);
 //! - so before every pass the potential is at most `x + y` (one more when the
 //!   reader needs nothing stored), and every later entry costing 2 bounds the
-//!   backlog by `⌈(x + y)/2⌉` ([`lemma_room_half`]).
+//!   backlog by `⌈(x + y)/2⌉` (`lemma_room_half`).
 use vstd::prelude::*;
+use mltl_core::properties::*;
 use mltl_core::mltl::*;
 use mltl_core::parse_tree::*;
 use crate::verdict::*;
@@ -83,6 +84,7 @@ pub open spec fn room(c: Seq<Verdict>, tau: nat, w: nat, cap: nat) -> bool {
 // tail_w
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: `tail_w(c, i)` is the gap at `i` plus `tail_w(c, i + 1)`.
 pub proof fn lemma_tail_w_split(c: Seq<Verdict>, i: int)
     requires
         1 <= i < c.len(),
@@ -139,6 +141,7 @@ pub proof fn lemma_tail_w_mono(c: Seq<Verdict>, i: int, i2: int)
     }
 }
 
+/// Helper, not in Isabelle: pushing `v` adds the new last gap to `tail_w`.
 pub proof fn lemma_tail_w_push(c: Seq<Verdict>, v: Verdict, i: int)
     requires
         1 <= i <= c.len(),
@@ -148,6 +151,7 @@ pub proof fn lemma_tail_w_push(c: Seq<Verdict>, v: Verdict, i: int)
     assert(c.push(v).drop_last() =~= c);
 }
 
+/// Helper, not in Isabelle: replacing the last verdict leaves `tail_w` minus the last gap unchanged.
 pub proof fn lemma_tail_w_update_last(c: Seq<Verdict>, v: Verdict, i: int)
     requires
         1 <= i < c.len(),

@@ -452,6 +452,7 @@ pub proof fn complen_len1_bound<A>(phi: Mltl<A>, s: Set<A>)
     }
 }
 
+/// Isabelle `complen_one_implies_one_base` (`MLTL_Formula_Progression.thy`).
 pub proof fn complen_one_implies_one_base<A>(phi: Mltl<A>, s: Set<A>)
     requires
         intervals_welldef(phi),
@@ -482,6 +483,7 @@ pub proof fn complen_progression_bound<A>(phi: Mltl<A>, tr: Seq<Set<A>>)
     }
 }
 
+/// Isabelle `complen_one_implies_one` (`MLTL_Formula_Progression.thy`).
 pub proof fn complen_one_implies_one<A>(phi: Mltl<A>, tr: Seq<Set<A>>)
     requires
         intervals_welldef(phi),
@@ -493,6 +495,7 @@ pub proof fn complen_one_implies_one<A>(phi: Mltl<A>, tr: Seq<Set<A>>)
     complen_geq_one(formula_progression_spec(phi, tr));
 }
 
+/// Isabelle `formula_progression_decreases_complen_base` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_decreases_complen_base<A>(phi: Mltl<A>, s: Set<A>)
     requires
         intervals_welldef(phi),
@@ -566,6 +569,7 @@ proof fn constant_equiv<A>(x: Mltl<A>, v: bool)
     assert(semantics_mltl(e, Mltl::<A>::True) && !semantics_mltl(e, Mltl::<A>::False));
 }
 
+/// Isabelle `formula_progression_correctness_len1_helper` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_correctness_len1_helper<A>(phi: Mltl<A>, pi: Seq<Set<A>>)
     requires
         pi.len() == 1,
@@ -579,6 +583,7 @@ pub proof fn formula_progression_correctness_len1_helper<A>(phi: Mltl<A>, pi: Se
     constant_equiv(formula_progression_len1_spec(phi, pi[0]), semantics_mltl(seq![pi[0]], phi));
 }
 
+/// Isabelle `formula_progression_correctness_len1` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_correctness_len1<A>(phi: Mltl<A>, pi: Seq<Set<A>>)
     requires
         pi.len() == 1,
@@ -603,6 +608,7 @@ pub proof fn formula_progression_correctness<A>(phi: Mltl<A>, pi: Seq<Set<A>>)
     constant_equiv(formula_progression_spec(phi, pi), semantics_mltl(pi, phi));
 }
 
+/// Isabelle `formula_progression_correctness_len1_helper_alt` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_correctness_len1_helper_alt<A>(phi: Mltl<A>, pi: Seq<Set<A>>)
     requires
         pi.len() == 1,
@@ -616,6 +622,7 @@ pub proof fn formula_progression_correctness_len1_helper_alt<A>(phi: Mltl<A>, pi
     constant_equiv(formula_progression_len1_spec(phi, pi[0]), semantics_mltl(seq![pi[0]], phi));
 }
 
+/// Isabelle `formula_progression_correctness_len1_alt` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_correctness_len1_alt<A>(phi: Mltl<A>, pi: Seq<Set<A>>)
     requires
         pi.len() == 1,
@@ -628,6 +635,7 @@ pub proof fn formula_progression_correctness_len1_alt<A>(phi: Mltl<A>, pi: Seq<S
     assert(seq![pi[0]] =~= pi);
 }
 
+/// Isabelle `formula_progression_correctness_alt` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_correctness_alt<A>(phi: Mltl<A>, pi: Seq<Set<A>>)
     requires
         intervals_welldef(phi),
@@ -639,6 +647,7 @@ pub proof fn formula_progression_correctness_alt<A>(phi: Mltl<A>, pi: Seq<Set<A>
     constant_equiv(formula_progression_spec(phi, pi), semantics_mltl(pi, phi));
 }
 
+/// Isabelle `formula_progression_true_or_false` (`MLTL_Formula_Progression.thy`).
 pub proof fn formula_progression_true_or_false<A>(phi: Mltl<A>, pi: Seq<Set<A>>)
     requires
         intervals_welldef(phi),

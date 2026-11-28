@@ -1,10 +1,10 @@
 //! Facts behind the tighter queue sizes (`1 + max(wpd c, wpd s) − bpd c` for
 //! a child of AND/UNTIL, 1 for a child of NOT):
 //! - a node never covers more than `b − bpd(φ_node)` steps when `b` steps
-//!   were read ([`cov_ub`]): every verdict an operator writes is at least
+//!   were read (`cov_ub`): every verdict an operator writes is at least
 //!   its lower bound behind what it read;
 //! - a NOT node has read everything its child wrote after every pass
-//!   ([`not_caught`]): NOT reads after its child's at most one new entry.
+//!   (`not_caught`): NOT reads after its child's at most one new entry.
 use vstd::prelude::*;
 use mltl_core::mltl::*;
 use mltl_core::parse_tree::*;
@@ -18,6 +18,7 @@ use crate::ring_sim::*;
 
 verus! {
 
+/// Helper, not in Isabelle: best-case propagation delay is at most the worst case.
 pub proof fn lemma_bpd_le_wpd<A>(f: Mltl<A>)
     requires
         mltl_core::properties::intervals_welldef(f),
@@ -51,6 +52,7 @@ pub open spec fn cov_ub<A>(t: Tree<A>, b: nat) -> bool
     }
 }
 
+/// Helper, not in Isabelle: `cov_ub` is monotone in the bound.
 pub proof fn lemma_cov_ub_mono<A>(t: Tree<A>, b: nat, b2: nat)
     requires
         cov_ub(t, b),
@@ -82,6 +84,7 @@ proof fn lemma_read_lt(parent: Scq, child: Scq)
     }
 }
 
+/// Helper, not in Isabelle: a Not node writes at most one verdict, earlier than its child's next time.
 pub proof fn lemma_not_write_ub(parent: Scq, child: Scq, progress: LoopProgress)
     requires
         strictly_increasing(child.all_values),
@@ -95,6 +98,7 @@ pub proof fn lemma_not_write_ub(parent: Scq, child: Scq, progress: LoopProgress)
     lemma_read_lt(parent, child);
 }
 
+/// Helper, not in Isabelle: an And node writes at most one verdict, earlier than one child's next time.
 pub proof fn lemma_and_write_ub(parent: Scq, left: Scq, right: Scq, progress: LoopProgress)
     requires
         strictly_increasing(left.all_values),
@@ -111,6 +115,7 @@ pub proof fn lemma_and_write_ub(parent: Scq, left: Scq, right: Scq, progress: Lo
     lemma_read_lt(parent, right);
 }
 
+/// Helper, not in Isabelle: an Until node writes at most one verdict, with time plus lower bound below the right child's next time.
 pub proof fn lemma_until_write_ub(parent: Scq, left: Scq, right: Scq, obs: crate::observer::Observer, progress: LoopProgress)
     requires
         strictly_increasing(left.all_values),
@@ -295,6 +300,7 @@ pub proof fn lemma_update_not_caught<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat, pro
     }
 }
 
+/// Helper, not in Isabelle: the initial tree satisfies `cov_ub` at 0 and `not_caught`.
 pub proof fn lemma_initial_tight<A>(f: Mltl<A>)
     ensures
         cov_ub(parse_tree_with_scq(f), 0),
@@ -312,6 +318,7 @@ pub proof fn lemma_initial_tight<A>(f: Mltl<A>)
     }
 }
 
+/// Helper, not in Isabelle: the initial tree denotes `f` and has no verdicts yet.
 pub proof fn lemma_initial_shape<A>(f: Mltl<A>)
     ensures
         mltl_parse_tree_to_mltl_spec(parse_tree_with_scq(f)) == f,

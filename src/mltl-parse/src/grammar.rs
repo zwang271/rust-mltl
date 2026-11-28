@@ -1,7 +1,7 @@
 //! The grammar of GRAMMAR.md §2–3 as a specification.
 //!
 //! Each rule is a relation `rule(ts, lo, hi, f)`: "the tokens `ts[lo..hi]`
-//! form a <rule> that means the formula `f`". The rules are written in the
+//! form a `<rule>` that means the formula `f`". The rules are written in the
 //! recursive (strict BNF) form of GRAMMAR.md's rules; for example
 //!
 //!   conjunction = until_release { "&" until_release }
@@ -188,44 +188,53 @@ pub open spec fn denotes(s: Seq<u8>, f: SpecFormula) -> bool {
 // it. Used by the completeness proofs: the parser stops a level exactly when
 // the next token cannot continue it.
 
+/// Helper, not in Isabelle: no `U` or `R` follows at `k`, so an Until/Release level ends there.
 pub open spec fn stop_until_release(ts: Seq<SpecToken>, k: int) -> bool {
     k == ts.len() || !(ts[k] is KwU || ts[k] is KwR)
 }
 
+/// Helper, not in Isabelle: no `U`, `R` or `&` follows at `k`, so a conjunction ends there.
 pub open spec fn stop_conjunction(ts: Seq<SpecToken>, k: int) -> bool {
     stop_until_release(ts, k) && (k == ts.len() || !(ts[k] is And))
 }
 
+/// Helper, not in Isabelle: as `stop_conjunction`, and no `^` follows, so an xor chain ends there.
 pub open spec fn stop_exclusive_or(ts: Seq<SpecToken>, k: int) -> bool {
     stop_conjunction(ts, k) && (k == ts.len() || !(ts[k] is Xor))
 }
 
+/// Helper, not in Isabelle: as `stop_exclusive_or`, and no `|` follows, so a disjunction ends there.
 pub open spec fn stop_disjunction(ts: Seq<SpecToken>, k: int) -> bool {
     stop_exclusive_or(ts, k) && (k == ts.len() || !(ts[k] is Or))
 }
 
+/// Helper, not in Isabelle: as `stop_disjunction`, and no `->` or `<->` follows.
 pub open spec fn stop_implication(ts: Seq<SpecToken>, k: int) -> bool {
     stop_disjunction(ts, k) && (k == ts.len() || !(ts[k] is Implies || ts[k] is Iff))
 }
 
+/// Helper, not in Isabelle: `implies_parts` recovers the two sides of `implies_mltl(l, r)`.
 pub proof fn lemma_implies_parts<A>(l: Mltl<A>, r: Mltl<A>)
     ensures
         implies_parts(implies_mltl(l, r)) == Some((l, r)),
 {
 }
 
+/// Helper, not in Isabelle: `iff_parts` recovers the two sides of `iff_mltl(l, r)`.
 pub proof fn lemma_iff_parts<A>(l: Mltl<A>, r: Mltl<A>)
     ensures
         iff_parts(iff_mltl(l, r)) == Some((l, r)),
 {
 }
 
+/// Helper, not in Isabelle: `xor_parts` recovers the two sides of `xor_mltl(l, r)`.
 pub proof fn lemma_xor_parts<A>(l: Mltl<A>, r: Mltl<A>)
     ensures
         xor_parts(xor_mltl(l, r)) == Some((l, r)),
 {
 }
 
+/// Helper, not in Isabelle: whenever `implies_parts`, `iff_parts` or `xor_parts` succeeds, rebuilding from the parts gives `f` back.
 pub proof fn lemma_parts_inverse<A>(f: Mltl<A>)
     ensures
         implies_parts(f) is Some ==> f == implies_mltl((implies_parts(f)->Some_0).0, (implies_parts(f)->Some_0).1),

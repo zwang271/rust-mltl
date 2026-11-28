@@ -16,4 +16,10 @@
     while_true, non_shorthand_field_patterns))]
 pub mod mltl;
 pub mod properties;
+pub mod properties_extended;
 pub mod parse_tree;
+pub mod trace;
+
+// The main executable entry points, so users need not know the module layout.
+pub use mltl::{Mltl, clone_mltl, eq_mltl};
+pub use properties::{convert_nnf, convert_bnf};

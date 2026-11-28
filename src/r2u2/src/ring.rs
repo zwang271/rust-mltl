@@ -2,12 +2,12 @@
 //! `R2U2_SCQ.thy`: `scq_values`, `write_ptr`, read pointers, `scq_write`,
 //! `scq_read_aux`; Rust `memory/scq.rs`).
 //!
-//! The link to the history model ([`ring_abs`]): a ring of `N` slots holds
+//! The link to the history model (`ring_abs`): a ring of `N` slots holds
 //! the last `N` entries of the compacted history, entry `i` in slot
 //! `i mod N`, and the write pointer is `len mod N`. Writing keeps the link
-//! ([`lemma_ring_write`]). A read from a pointer that is at or before the
+//! (`lemma_ring_write`). A read from a pointer that is at or before the
 //! first needed entry, and still in the ring, returns exactly what the
-//! history model's read returns ([`lemma_ring_read`]).
+//! history model's read returns (`lemma_ring_read`).
 use vstd::prelude::*;
 use vstd::arithmetic::div_mod::*;
 use crate::verdict::*;
@@ -88,6 +88,7 @@ pub open spec fn ring_abs(r: Ring, c: Seq<Verdict>) -> bool {
 // Modular arithmetic
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: `circ_succ` of `k mod n` is `(k + 1) mod n`.
 pub proof fn lemma_mod_succ(k: nat, n: nat)
     requires
         n > 0,
@@ -108,6 +109,7 @@ pub proof fn lemma_mod_succ(k: nat, n: nat)
     }
 }
 
+/// Helper, not in Isabelle: `circ_minus` of `k mod n` is `(k − 1) mod n`.
 pub proof fn lemma_mod_pred(k: nat, n: nat)
     requires
         n > 0,
@@ -151,6 +153,7 @@ pub proof fn lemma_mod_distinct(i: int, j: int, n: int)
 // Writing and reading keep the link to the history
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: writing a verdict keeps the ring an abstraction of the compacted history.
 pub proof fn lemma_ring_write(r: Ring, h: Seq<Verdict>, v: Verdict)
     requires
         ring_abs(r, compact(h)),

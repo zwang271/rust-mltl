@@ -6,6 +6,7 @@ use std::collections::HashSet;
 use mltl_core::mltl::*;
 use mltl_core::parse_tree::*;
 use mltl_core::properties::*;
+use mltl_core::trace::*;
 use crate::verdict::*;
 use crate::observer::*;
 use crate::operators::*;
@@ -20,6 +21,7 @@ broadcast use vstd::std_specs::hash::group_hash_axioms;
 
 pub type ExTree = MltlParseTree<usize, ExNode>;
 
+/// Helper, not in Isabelle: an executable parse tree as a spec ring tree.
 pub open spec fn tview(t: ExTree) -> RTree<usize>
     decreases t,
 {
@@ -50,12 +52,14 @@ pub open spec fn twf(t: ExTree) -> bool
     }
 }
 
+/// Helper, not in Isabelle: `tview` commutes with taking the root's data.
 pub proof fn lemma_tview_root(t: ExTree)
     ensures
         get_aux_data(tview(t)) == get_aux_data(t).view(),
 {
 }
 
+/// Helper, not in Isabelle: the root node's data.
 pub fn root_of(t: &ExTree) -> (d: &ExNode)
     ensures
         *d == get_aux_data(*t),
@@ -239,6 +243,7 @@ pub fn update_ex(t: ExTree, state: &HashSet<usize>, n: usize, progress: &LoopPro
 // One time step
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: `size_parse_tree` of the tree, or `None` on overflow.
 pub fn tree_size(t: &ExTree) -> (r: Option<usize>)
     ensures
         r.is_some() ==> r.unwrap() == size_parse_tree(tview(*t)),
@@ -529,26 +534,12 @@ pub open spec fn starts_with(pi: Seq<Set<usize>>, prefix: Seq<Set<usize>>) -> bo
     prefix.len() <= pi.len() && forall|i: int| 0 <= i < prefix.len() ==> pi[i] == prefix[i]
 }
 
-/// Executable `intervals_welldef`: every interval `[a, b]` has `a ≤ b`.
-pub fn intervals_welldef_ex(f: &Mltl<usize>) -> (r: bool)
-    ensures
-        r == intervals_welldef(*f),
-    decreases f,
-{
-    match f {
-        Mltl::True | Mltl::False | Mltl::Prop(_) => true,
-        Mltl::Not(phi) => intervals_welldef_ex(phi),
-        Mltl::And(phi, psi) | Mltl::Or(phi, psi) => intervals_welldef_ex(phi) && intervals_welldef_ex(psi),
-        Mltl::Future(a, b, phi) | Mltl::Global(a, b, phi) => *a <= *b && intervals_welldef_ex(phi),
-        Mltl::Until(phi, a, b, psi) | Mltl::Release(phi, a, b, psi) =>
-            *a <= *b && intervals_welldef_ex(phi) && intervals_welldef_ex(psi),
-    }
-}
-
+/// Helper, not in Isabelle: the monitor's starting ring tree for `phi`.
 pub open spec fn initial_tree_spec(phi: Mltl<usize>) -> RTree<usize> {
     parse_tree_with_ring(convert_r2u2_form(phi), 1)
 }
 
+/// Helper, not in Isabelle: executable verdicts as spec verdicts.
 pub open spec fn verdicts_view(out: Seq<ExVerdict>) -> Seq<Verdict> {
     out.map_values(|v: ExVerdict| v.vv())
 }
@@ -578,10 +569,12 @@ impl Monitor {
         &&& verdicts_view(self.out@) == get_aux_data(tview(self.tree.unwrap())).all_values
     }
 
+    /// Helper, not in Isabelle: the number of time steps fed so far.
     pub open spec fn steps_spec(&self) -> nat {
         self.steps as nat
     }
 
+    /// Helper, not in Isabelle: the verdicts output so far, as spec verdicts.
     pub open spec fn verdicts_spec(&self) -> Seq<Verdict> {
         verdicts_view(self.out@)
     }
@@ -594,7 +587,7 @@ impl Monitor {
             r.is_some() ==> r.unwrap().verdicts_spec() == Seq::<Verdict>::empty(),
             intervals_welldef(*phi) == false ==> r.is_none(),
     {
-        if !intervals_welldef_ex(phi) {
+        if !intervals_welldef_exec(phi) {
             return None;
         }
         let c = convert_r2u2_form_ex(phi);
@@ -735,15 +728,15 @@ pub proof fn monitor_correct(m: &Monitor, pi: Seq<Set<usize>>)
 /// **The guarantee** (`V` = the verdicts, `pi` = the trace): every step `j`
 /// that `V` covers gets the truth value of `φ` at `j`, and every step `j` with
 /// `j + wpd(φ) < |pi|` is covered. (`V` is also exactly `r2u2_ring φ pi`.)
-pub fn monitor_trace(phi: &Mltl<usize>, trace: &Vec<HashSet<usize>>) -> (r: Option<Vec<ExVerdict>>)
+pub fn monitor_trace(phi: &Mltl<usize>, trace: &[HashSet<usize>]) -> (r: Option<Vec<ExVerdict>>)
     ensures
         r.is_some() ==> forall|j: nat| j < next_after(verdicts_view(r.unwrap()@)) ==>
             #[trigger] value_at(verdicts_view(r.unwrap()@), j)
-                == Some(semantics_mltl(drop(trace@.map_values(|s: HashSet<usize>| s@), j), *phi)),
+                == Some(semantics_mltl(drop(trace_view(trace@), j), *phi)),
         r.is_some() ==> next_after(verdicts_view(r.unwrap()@)) >= nat_sub(trace@.len() as nat, wpd(*phi)),
-        r.is_some() ==> verdicts_view(r.unwrap()@) == r2u2_ring(*phi, trace@.map_values(|s: HashSet<usize>| s@)),
+        r.is_some() ==> verdicts_view(r.unwrap()@) == r2u2_ring(*phi, trace_view(trace@)),
 {
-    let ghost tv = trace@.map_values(|s: HashSet<usize>| s@);
+    let ghost tv = trace_view(trace@);
     let mut m = Monitor::new(phi)?;
     let mut i: usize = 0;
     while i < trace.len()
@@ -753,7 +746,7 @@ pub fn monitor_trace(phi: &Mltl<usize>, trace: &Vec<HashSet<usize>>) -> (r: Opti
             m.formula@ == *phi,
             m.steps_spec() == i,
             m.trace@ =~= tv.subrange(0, i as int),
-            tv == trace@.map_values(|s: HashSet<usize>| s@),
+            tv == trace_view(trace@),
         decreases trace.len() - i,
     {
         if !m.step(&trace[i]) {
@@ -790,3 +783,6 @@ pub fn monitor_trace(phi: &Mltl<usize>, trace: &Vec<HashSet<usize>>) -> (r: Opti
 }
 
 } // verus!
+
+/// Old name of `mltl_core::properties::intervals_welldef_exec`, kept for existing callers.
+pub use mltl_core::properties::intervals_welldef_exec as intervals_welldef_ex;

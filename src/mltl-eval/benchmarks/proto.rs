@@ -35,6 +35,7 @@ impl BitTrace {
     /// Built once per trace.
     pub fn from_sets(t: &[HashSet<usize>]) -> BitTrace {
         let atoms = t.iter().flat_map(|s| s.iter().copied()).max().map_or(0, |m| m + 1);
+        #[allow(clippy::manual_div_ceil)] // timed code kept as measured
         let words = (t.len() + 63) / 64;
         let mut rows = vec![vec![0u64; words]; atoms];
         for (i, s) in t.iter().enumerate() {

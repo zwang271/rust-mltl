@@ -165,6 +165,7 @@ pub open spec fn trace_valuation<A>(pi: Seq<Set<A>>) -> spec_fn(Var<A>) -> bool 
     |p: Var<A>| semantics_mltl(drop(pi, p.1), p.0)
 }
 
+/// Helper, not in Isabelle: `models_all` of `xs + ys` is `models_all` of both.
 pub proof fn models_all_append<V>(v: spec_fn(V) -> bool, xs: Seq<Formula<V>>, ys: Seq<Formula<V>>)
     ensures
         models_all(v, xs + ys) == (models_all(v, xs) && models_all(v, ys)),
@@ -616,6 +617,7 @@ pub proof fn assign_agrees_trace<A>(
 // Soundness
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: `models_set` of a list's set equals `models_all` of the list.
 pub proof fn models_set_to_set<V>(v: spec_fn(V) -> bool, cs: Seq<Formula<V>>)
     ensures
         models_set(v, cs.to_set()) == models_all(v, cs),

@@ -24,14 +24,17 @@ pub type ExecTrace = Vec<Vec<WestBit>>;
 /// Executable WEST regex.
 pub type ExecRegex = Vec<Vec<Vec<WestBit>>>;
 
+/// Helper, not in Isabelle: an executable state regex read as the spec `StateRegex`.
 pub open spec fn sview(s: Vec<WestBit>) -> StateRegex {
     s@
 }
 
+/// Helper, not in Isabelle: an executable trace regex read as the spec `TraceRegex`.
 pub open spec fn tview(t: ExecTrace) -> TraceRegex {
     t@.map_values(|s: Vec<WestBit>| sview(s))
 }
 
+/// Helper, not in Isabelle: an executable regex list read as the spec `WestRegex`.
 pub open spec fn rview(r: ExecRegex) -> WestRegex {
     r@.map_values(|t: ExecTrace| tview(t))
 }
@@ -272,6 +275,7 @@ pub fn WEST_and_trace(t1: &ExecTrace, t2: &ExecTrace) -> (r: Option<ExecTrace>)
     Some(out)
 }
 
+/// Helper, not in Isabelle: `WEST_and` on `l1` from index `i` splits off the contribution of `l1[i]`.
 pub proof fn WEST_and_unfold(l1: WestRegex, l2: WestRegex, i: int)
     requires
         0 <= i < l1.len(),
@@ -288,6 +292,7 @@ pub proof fn WEST_and_unfold(l1: WestRegex, l2: WestRegex, i: int)
     }
 }
 
+/// Helper, not in Isabelle: `WEST_and_helper` on `ts` from index `j` splits off the contribution of `ts[j]`.
 pub proof fn WEST_and_helper_unfold(t: TraceRegex, ts: WestRegex, j: int)
     requires
         0 <= j < ts.len(),
@@ -1240,6 +1245,7 @@ pub open spec fn bound_sum(f: Mltl<usize>) -> nat
     }
 }
 
+/// Helper, not in Isabelle: `complen_mltl(f) <= bound_sum(f) + 1`.
 pub proof fn complen_le_bound_sum(f: Mltl<usize>)
     ensures
         complen_mltl(f) <= bound_sum(f) + 1,
@@ -1291,7 +1297,8 @@ pub fn bound_sum_checked(f: &Mltl<usize>) -> (r: Option<usize>)
     }
 }
 
-/// `complen_mltl F`
+/// `complen_mltl F` (requires `bound_sum < usize::MAX`; the checked
+/// version for any formula is `mltl_core::properties::complen_exec`).
 pub fn complen(f: &Mltl<usize>) -> (r: usize)
     requires
         bound_sum(*f) < usize::MAX,

@@ -56,6 +56,7 @@ pub struct Span {
     pub end: usize,
 }
 
+/// Helper, not in Isabelle: the span is ordered and inside a text of length `n`.
 pub open spec fn span_ok(s: Span, n: nat) -> bool {
     s.start <= s.end && s.end <= n
 }
@@ -66,6 +67,7 @@ pub open spec fn spans_ok(sp: Seq<Span>, count: nat, n: nat) -> bool {
     &&& forall|k: int| #![trigger sp[k]] 0 <= k < sp.len() ==> sp[k].start < sp[k].end && sp[k].end <= n
 }
 
+/// Helper, not in Isabelle: an executable token read as a spec token.
 pub open spec fn token_view(t: Token<Vec<u8>>) -> SpecToken {
     match t {
         Token::Name(n) => Token::Name(n@),
@@ -92,6 +94,7 @@ pub open spec fn token_view(t: Token<Vec<u8>>) -> SpecToken {
     }
 }
 
+/// Helper, not in Isabelle: executable tokens read as spec tokens.
 pub open spec fn tokens_view(ts: Seq<Token<Vec<u8>>>) -> Seq<SpecToken> {
     ts.map_values(|t: Token<Vec<u8>>| token_view(t))
 }
@@ -100,7 +103,9 @@ pub open spec fn tokens_view(ts: Seq<Token<Vec<u8>>>) -> Seq<SpecToken> {
 // Character classes (ASCII)
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: ASCII `0`–`9`.
 pub open spec fn is_digit(c: u8) -> bool { 48 <= c && c <= 57 }
+/// Helper, not in Isabelle: ASCII `A`–`Z` or `a`–`z`.
 pub open spec fn is_letter(c: u8) -> bool { (65 <= c && c <= 90) || (97 <= c && c <= 122) }
 /// A name or keyword starts with a letter or `_` (95).
 pub open spec fn is_word_start(c: u8) -> bool { is_letter(c) || c == 95 }
@@ -168,6 +173,7 @@ pub open spec fn symbol(c: u8) -> Option<SpecToken> {
     else { None }
 }
 
+/// Helper, not in Isabelle: `t` put in front of a token list, if there is one.
 pub open spec fn cons_opt(t: SpecToken, rest: Option<Seq<SpecToken>>) -> Option<Seq<SpecToken>> {
     match rest {
         Some(r) => Some(seq![t] + r),
@@ -209,6 +215,7 @@ pub open spec fn lex_from(s: Seq<u8>, i: nat) -> Option<Seq<SpecToken>>
     }
 }
 
+/// Helper, not in Isabelle: `word_end(s, i)` is the end of the longest run of word characters from `i`.
 pub proof fn lemma_word_end(s: Seq<u8>, i: nat)
     requires
         i <= s.len(),
@@ -223,6 +230,7 @@ pub proof fn lemma_word_end(s: Seq<u8>, i: nat)
     }
 }
 
+/// Helper, not in Isabelle: `digits_end(s, i)` is the end of the longest run of digits from `i`.
 pub proof fn lemma_digits_end(s: Seq<u8>, i: nat)
     requires
         i <= s.len(),
@@ -291,6 +299,7 @@ proof fn lemma_split_step(s: Seq<u8>, prefix: Seq<SpecToken>, i: nat, t: SpecTok
     }
 }
 
+/// Helper, not in Isabelle: the keyword token spelled by `s[i..j]`, if that word is a keyword.
 pub fn exec_keyword(s: &[u8], i: usize, j: usize) -> (r: Option<Token<Vec<u8>>>)
     requires
         i < j <= s.len(),

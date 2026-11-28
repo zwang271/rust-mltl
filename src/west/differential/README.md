@@ -1,7 +1,7 @@
 # WEST differential test
 
-Checks that the faithful port ([`WEST_reg`](../src/exec.rs#L1331),
-[`simp_pad_WEST_reg`](../src/exec.rs#L1359)) prints exactly what
+Checks that the faithful port ([`WEST_reg`](../src/exec.rs#L1338),
+[`simp_pad_WEST_reg`](../src/exec.rs#L1366)) prints exactly what
 Isabelle's own exported Haskell code prints, on random formulas. The proofs
 already say the port equals the Isabelle definitions; this test catches a
 definition copied wrongly from Isabelle, which the proofs cannot.

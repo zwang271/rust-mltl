@@ -173,6 +173,7 @@ pub fn p_future(l: &Packed, a: usize, b: usize) -> (out: Packed)
 // U and R
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: the larger of two `usize`s.
 pub open spec fn max_us(x: usize, y: usize) -> usize {
     if x >= y { x } else { y }
 }
@@ -812,20 +813,7 @@ pub fn fast_reg(f: &Mltl<usize>) -> (out: Packed)
     out
 }
 
-/// `intervals_welldef`, executable.
-pub fn intervals_welldef_exec(f: &Mltl<usize>) -> (r: bool)
-    ensures
-        r == intervals_welldef(*f),
-    decreases f,
-{
-    match f {
-        Mltl::True | Mltl::False | Mltl::Prop(_) => true,
-        Mltl::Not(g) => intervals_welldef_exec(g),
-        Mltl::And(g, h) | Mltl::Or(g, h) => intervals_welldef_exec(g) && intervals_welldef_exec(h),
-        Mltl::Future(a, b, g) | Mltl::Global(a, b, g) => *a <= *b && intervals_welldef_exec(g),
-        Mltl::Until(g, a, b, h) | Mltl::Release(g, a, b, h) =>
-            *a <= *b && intervals_welldef_exec(g) && intervals_welldef_exec(h),
-    }
-}
-
 } // verus!
+
+/// Moved to mltl-core; this path is kept for existing callers.
+pub use mltl_core::properties::intervals_welldef_exec;

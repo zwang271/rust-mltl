@@ -29,21 +29,22 @@ guarantee:
 | [`Context::parse_formula`](src/lib.rs#L253) | [`Atoms::parse`](../mltl-parse/src/atoms.rs#L292): returns exactly the formula the text denotes, with each name replaced by its number |
 | [`Context::parse_trace`](src/lib.rs#L282), [`Context::parse_csv`](src/lib.rs#L288) | [`Atoms::parse_trace`](../mltl-parse/src/atoms.rs#L609), [`Atoms::parse_csv`](../mltl-parse/src/atoms.rs#L636): the numbered trace agrees with the text on every name, so formulas keep their truth value |
 | [`Context::trace`](src/lib.rs#L262) | [`Atoms::trace`](../mltl-parse/src/atoms.rs#L570): the same, for a trace given as lists of names |
-| [`Context::display`](src/lib.rs#L301) | [`Atoms::print`](../mltl-parse/src/atoms.rs#L910), [`Atoms::print_trace`](../mltl-parse/src/atoms.rs#L699): the text parses back to the same formula or trace |
-| [`eval`](src/lib.rs#L467) | [`BitTrace::from_sets`](../mltl-eval/src/bit_trace.rs#L163) (same trace, packed into bits), then [`mltl_eval_bottom_up_bits`](../mltl-eval/src/bottom_up.rs#L298): the result is the MLTL semantics |
-| [`progress`](src/lib.rs#L477), [`progress_afp`](src/lib.rs#L483) | [`prog`](../formula_progression/src/extended.rs#L311), [`formula_progression`](../formula_progression/src/algorithm.rs#L491) |
-| [`partition`](src/lib.rs#L494), [`partition_with`](src/lib.rs#L528) | [`with_width`](../language_partitioning/src/splits.rs#L54) / [`with_compositions`](../language_partitioning/src/splits.rs#L181), then [`LP_mltl`](../language_partitioning/src/exec.rs#L724) |
-| [`nnf`](src/lib.rs#L621), [`bnf`](src/lib.rs#L626) | [`convert_nnf`](../mltl-core/src/properties.rs#L2736), [`convert_bnf`](../mltl-core/src/properties.rs#L2802) |
-| [`Context::west`](src/lib.rs#L327) | [`fast_reg_checked`](../west/src/api.rs#L40): a trace at least `complen(f)` long satisfies `f` exactly when it matches one of the lines; [`trace_to_text`](../west/src/api.rs#L221) writes them |
-| [`sat`](src/lib.rs#L557) | [`solve`](../mltl-sat/src/solve.rs#L312): `Sat(t)` means `t` satisfies `f`; `Unsat` means no trace of length `complen(f)` does. CaDiCaL is not trusted: its answers are checked |
-| [`monitor`](src/lib.rs#L577), [`Monitor`](src/lib.rs#L586) | [`monitor_trace`](../r2u2/src/exec_engine.rs#L738), [`Monitor::step`](../r2u2/src/exec_engine.rs#L619): every verdict is right, and none comes later than the formula's worst-case delay |
+| [`Context::display`](src/lib.rs#L301) | [`Atoms::print`](../mltl-parse/src/atoms.rs#L911), [`Atoms::print_trace`](../mltl-parse/src/atoms.rs#L699): the text parses back to the same formula or trace |
+| [`eval`](src/lib.rs#L475) | [`BitTrace::from_sets`](../mltl-eval/src/bit_trace.rs#L163) (same trace, packed into bits), then [`mltl_eval_bottom_up_bits`](../mltl-eval/src/bottom_up.rs#L298): the result is the MLTL semantics |
+| [`progress`](src/lib.rs#L484), [`progress_afp`](src/lib.rs#L490) | [`prog`](../formula_progression/src/extended.rs#L311), [`formula_progression`](../formula_progression/src/algorithm.rs#L493) |
+| [`partition`](src/lib.rs#L501), [`partition_with`](src/lib.rs#L535) | [`with_width`](../language_partitioning/src/splits.rs#L54) / [`with_compositions`](../language_partitioning/src/splits.rs#L181), then [`LP_mltl`](../language_partitioning/src/exec.rs#L713) |
+| [`nnf`](src/lib.rs#L642), [`bnf`](src/lib.rs#L647) | [`convert_nnf`](../mltl-core/src/properties_extended.rs#L1812), [`convert_bnf`](../mltl-core/src/properties_extended.rs#L1878) |
+| [`complen`](src/lib.rs#L637) | [`complen_exec`](../mltl-core/src/properties_extended.rs#L1951): the trace length after which nothing more can change the formula's truth |
+| [`Context::west`](src/lib.rs#L325) | [`fast_reg_checked`](../west/src/api.rs#L40): a trace at least `complen(f)` long satisfies `f` exactly when it matches one of the lines; [`trace_to_text`](../west/src/api.rs#L221) writes them |
+| [`sat`](src/lib.rs#L564) | [`solve`](../mltl-sat/src/solve.rs#L312): `Sat(t)` means `t` satisfies `f`; `Unsat` means no trace of length `complen(f)` does. CaDiCaL is not trusted: its answers are checked |
+| [`monitor`](src/lib.rs#L583), [`Monitor`](src/lib.rs#L592) | [`monitor_trace`](../r2u2/src/exec_engine.rs#L731), [`Monitor::step`](../r2u2/src/exec_engine.rs#L612): every verdict is right, and none comes later than the formula's worst-case delay |
 
 Not verified (plain Rust, small): the wrappers themselves, the column
-header of [`Context::west`](src/lib.rs#L327), [`value_at`](src/lib.rs#L616)
-(reads a verdict list), and [`Context::unused`](src/lib.rs#L346), which
+header of [`Context::west`](src/lib.rs#L325), [`value_at`](src/lib.rs#L624)
+(reads a verdict list), and [`Context::unused`](src/lib.rs#L343), which
 warns about atoms of a trace that a formula doesn't use. Such atoms can't
 change the result
-([`lemma_semantics_own_atoms`](../mltl-core/src/properties.rs#L2661)).
+([`lemma_semantics_own_atoms`](../mltl-core/src/properties_extended.rs#L1737)).
 
 ## Atom names
 

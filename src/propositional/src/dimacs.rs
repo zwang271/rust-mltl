@@ -19,22 +19,27 @@ pub open spec fn lit_ok(l: i32, nv: int) -> bool {
     l != 0 && l != i32::MIN && var_of(l) < nv
 }
 
+/// Helper, not in Isabelle: every literal of the DIMACS clause is well formed and below `nv`.
 pub open spec fn clause_ok(c: Seq<i32>, nv: int) -> bool {
     forall|j: int| 0 <= j < c.len() ==> lit_ok(#[trigger] c[j], nv)
 }
 
+/// Helper, not in Isabelle: truth of a DIMACS literal (`l > 0` is variable `l`, `l < 0` its negation).
 pub open spec fn dimacs_lit_sem(v: spec_fn(nat) -> bool, l: i32) -> bool {
     if l > 0 { v(l as nat) } else { !v(var_of(l) as nat) }
 }
 
+/// Helper, not in Isabelle: a DIMACS clause holds when one of its literals does.
 pub open spec fn dimacs_clause_sem(v: spec_fn(nat) -> bool, c: Seq<i32>) -> bool {
     exists|j: int| 0 <= j < c.len() && dimacs_lit_sem(v, #[trigger] c[j])
 }
 
+/// Helper, not in Isabelle: `v` satisfies every clause of the DIMACS CNF.
 pub open spec fn dimacs_models(v: spec_fn(nat) -> bool, f: Seq<Seq<i32>>) -> bool {
     forall|i: int| 0 <= i < f.len() ==> dimacs_clause_sem(v, #[trigger] f[i])
 }
 
+/// Helper, not in Isabelle: some valuation satisfies the DIMACS CNF.
 pub open spec fn dimacs_satisfiable(f: Seq<Seq<i32>>) -> bool {
     exists|v: spec_fn(nat) -> bool| #[trigger] dimacs_models(v, f)
 }
@@ -54,10 +59,12 @@ pub open spec fn lit_view(l: i32) -> Literal<nat> {
     if l > 0 { Literal::Pos(l as nat) } else { Literal::Neg(var_of(l) as nat) }
 }
 
+/// Helper, not in Isabelle: a DIMACS clause read as a list of `Literal<nat>`.
 pub open spec fn clause_view(c: Seq<i32>) -> Seq<Literal<nat>> {
     Seq::new(c.len(), |j: int| lit_view(c[j]))
 }
 
+/// Helper, not in Isabelle: a DIMACS CNF read as a list of `Literal<nat>` clauses.
 pub open spec fn cnf_view(f: Seq<Seq<i32>>) -> Seq<Seq<Literal<nat>>> {
     Seq::new(f.len(), |i: int| clause_view(f[i]))
 }
@@ -91,6 +98,7 @@ pub proof fn dimacs_models_view(v: spec_fn(nat) -> bool, f: Seq<Seq<i32>>)
     }
 }
 
+/// Helper, not in Isabelle: a DIMACS CNF is satisfiable exactly when its view is (`cnf_satisfiable`).
 pub proof fn dimacs_satisfiable_view(f: Seq<Seq<i32>>)
     ensures
         dimacs_satisfiable(f) == cnf_satisfiable(cnf_view(f)),

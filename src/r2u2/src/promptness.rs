@@ -1,19 +1,19 @@
 //! Promptness: by the end of time step `n`, every node has written verdicts
-//! for all steps before `n + 1 − wpd(φ_node)` ([`r2u2_prompt`],
-//! [`r2u2_correct`]). This holds for the algorithm as Isabelle and Rust
+//! for all steps before `n + 1 − wpd(φ_node)` (`r2u2_prompt`,
+//! `r2u2_correct`). This holds for the algorithm as Isabelle and Rust
 //! define it, including UNTIL's "skip ahead" that reports no progress.
 //! Isabelle states promptness through formula progression
 //! (`r2u2_promptness`, sorried); that eager notion is stronger than what R2U2
 //! does, see `agent-docs/modules/r2u2.md`.
 //!
 //! Proof: (1) a time step ends with a pass that writes nothing, since every
-//! pass reporting progress lowers [`tree_measure`] ([`lemma_update_measure`],
-//! [`lemma_repeat_prompt`]). (2) In that last pass ([`lemma_last_pass`]),
+//! pass reporting progress lowers `tree_measure` (`lemma_update_measure`,
+//! `lemma_repeat_prompt`). (2) In that last pass (`lemma_last_pass`),
 //! NOT and AND have read up to (one of) their children's coverage, else they
 //! would have written. An UNTIL node whose `next_time` was below what both
 //! children are guaranteed to cover had data on both sides, so it skipped
 //! ahead by at least one step; and it was at most one step behind after the
-//! previous time step ([`untils_ready`]).
+//! previous time step (`untils_ready`).
 use vstd::prelude::*;
 use mltl_core::mltl::*;
 use mltl_core::parse_tree::*;
@@ -36,6 +36,7 @@ pub open spec fn scq_measure(q: Scq, b: nat) -> nat {
     nat_sub(b, next_after(q.all_values)) + nat_sub(b, q.next_time)
 }
 
+/// Counterpart of Isabelle `r2u2_measure` (`MLTL_Update_and_R2U2_Engine_Step.thy`, unpublished): the sum of the queue measures over the tree.
 pub open spec fn tree_measure<A>(t: Tree<A>, b: nat) -> nat
     decreases t,
 {
@@ -48,6 +49,7 @@ pub open spec fn tree_measure<A>(t: Tree<A>, b: nat) -> nat
     }
 }
 
+/// Helper, not in Isabelle: one queue step never raises its measure, and lowers it when it makes progress.
 pub proof fn lemma_scq_measure(old: Scq, new: Scq, p: LoopProgress, b: nat)
     requires
         scq_step_ok(old, new, p, b),
@@ -57,6 +59,7 @@ pub proof fn lemma_scq_measure(old: Scq, new: Scq, p: LoopProgress, b: nat)
 {
 }
 
+/// Helper, not in Isabelle: `tree_measure(t, b) <= 2·b·size(t)`.
 pub proof fn lemma_tree_measure_bound<A>(t: Tree<A>, b: nat)
     ensures
         tree_measure(t, b) <= 2 * b * size_parse_tree(t),
@@ -82,6 +85,7 @@ pub proof fn lemma_tree_measure_bound<A>(t: Tree<A>, b: nat)
     }
 }
 
+/// Helper, not in Isabelle: `mltl_update` keeps the tree's size.
 pub proof fn lemma_update_size<A>(t: Tree<A>, state: Set<A>, n: nat, progress: LoopProgress)
     ensures
         size_parse_tree(mltl_update(t, state, n, progress).0) == size_parse_tree(t),
@@ -101,6 +105,7 @@ pub proof fn lemma_update_size<A>(t: Tree<A>, state: Set<A>, n: nat, progress: L
 // Per-operator progress (reloop passes)
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: a Not node's reloop pass is a valid queue step for the measure (`scq_step_ok`).
 pub proof fn lemma_not_progress<A>(parent: Scq, child: Scq, phi: Mltl<A>, pi: Seq<Set<A>>, b: nat)
     requires
         hist_inv(parent.all_values, Mltl::Not(Box::new(phi)), pi, b),
@@ -119,6 +124,7 @@ pub proof fn lemma_not_progress<A>(parent: Scq, child: Scq, phi: Mltl<A>, pi: Se
     }
 }
 
+/// Helper, not in Isabelle: an And node's reloop pass is a valid queue step for the measure (`scq_step_ok`).
 pub proof fn lemma_and_progress<A>(parent: Scq, left: Scq, right: Scq, phi: Mltl<A>, psi: Mltl<A>, pi: Seq<Set<A>>, b: nat)
     requires
         hist_inv(parent.all_values, Mltl::And(Box::new(phi), Box::new(psi)), pi, b),
@@ -141,6 +147,7 @@ pub proof fn lemma_and_progress<A>(parent: Scq, left: Scq, right: Scq, phi: Mltl
     }
 }
 
+/// Helper, not in Isabelle: a Not node that makes no progress is past its child's last verdict and unchanged.
 pub proof fn lemma_not_last(parent: Scq, child: Scq)
     requires
         strictly_increasing(child.all_values),
@@ -153,6 +160,7 @@ pub proof fn lemma_not_last(parent: Scq, child: Scq)
     lemma_scq_read_some(parent, child);
 }
 
+/// Helper, not in Isabelle: an And node that makes no progress is past one child's last verdict and unchanged.
 pub proof fn lemma_and_last(parent: Scq, left: Scq, right: Scq)
     requires
         strictly_increasing(left.all_values),
@@ -171,6 +179,7 @@ pub proof fn lemma_and_last(parent: Scq, left: Scq, right: Scq)
 // A reloop pass: progress means something was written; the measure drops
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle (used for `r2u2_engine_step_termination`): a reloop pass that makes progress lowers `tree_measure`.
 pub proof fn lemma_update_measure<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat)
     requires
         tree_inv(t, pi, n + 1),
@@ -237,7 +246,7 @@ pub proof fn lemma_update_measure<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat)
 
 /// The largest `wpd` of an UNTIL node's two operands.
 pub open spec fn operands_wpd<A, B>(l: MltlParseTree<A, B>, r: MltlParseTree<A, B>) -> nat {
-    crate::operators::max_nat(wpd(mltl_parse_tree_to_mltl_spec(l)), wpd(mltl_parse_tree_to_mltl_spec(r)))
+    max_nat(wpd(mltl_parse_tree_to_mltl_spec(l)), wpd(mltl_parse_tree_to_mltl_spec(r)))
 }
 
 /// Every UNTIL node's `next_time` has reached `k − wpd` of its operands:
@@ -395,6 +404,7 @@ pub proof fn lemma_repeat_prompt<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat, fuel: n
     }
 }
 
+/// Helper, not in Isabelle: one engine step leaves the tree prompt and `untils_ready` at `n + 1`.
 pub proof fn lemma_engine_step_prompt<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat)
     requires
         tree_inv(t, pi, n),
@@ -414,6 +424,7 @@ pub proof fn lemma_engine_step_prompt<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat)
     lemma_repeat_prompt(t1, pi, n, step_fuel(t, n));
 }
 
+/// Helper, not in Isabelle: the initial tree satisfies `untils_ready` at time 0.
 pub proof fn lemma_initial_ready<A>(f: Mltl<A>)
     ensures
         untils_ready(parse_tree_with_scq(f), 0),

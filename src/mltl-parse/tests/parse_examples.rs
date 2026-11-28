@@ -83,7 +83,7 @@ fn random_formula(r: &mut Rng, depth: usize) -> Mltl<Vec<u8>> {
     }
     let a = r.below(5);
     let b = a + r.below(5);
-    let mut sub = |r: &mut Rng| Box::new(random_formula(r, depth - 1));
+    let sub = |r: &mut Rng| Box::new(random_formula(r, depth - 1));
     match r.below(8) {
         0 => Mltl::Not(sub(r)),
         1 => Mltl::And(sub(r), sub(r)),

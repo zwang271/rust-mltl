@@ -1,13 +1,7 @@
 //! End-to-end runs with CaDiCaL (skipped when `cadical` is not installed).
 use mltl_sat::solve::solve;
 use mltl_sat::solve::Answer;
-
-fn have_cadical() -> bool {
-    std::process::Command::new(std::env::var("CADICAL").unwrap_or_else(|_| "cadical".into()))
-        .arg("--version")
-        .output()
-        .is_ok()
-}
+use mltl_sat::cadical::cadical_available;
 
 fn answer(text: &str) -> &'static str {
     let (f, _) = mltl_parse::parse_numbered(text.as_bytes()).unwrap();
@@ -20,7 +14,7 @@ fn answer(text: &str) -> &'static str {
 
 #[test]
 fn small_formulas() {
-    if !have_cadical() {
+    if !cadical_available() {
         eprintln!("cadical not found; skipping");
         return;
     }

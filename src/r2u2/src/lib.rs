@@ -3,7 +3,7 @@
 //! Follows the in-progress Isabelle development (`ROOT/isabelle/R2U2_*.thy`).
 //! Stage 1 (D48): every shared connection queue (SCQ) is modelled by the
 //! full history of verdicts written to it; what a real (unbounded) R2U2
-//! queue holds is the compaction of that history ([`verdict::compact`]).
+//! queue holds is the compaction of that history (`verdict::compact`).
 //! Bounded ring queues come later, as a refinement.
 //! Correspondence table: agent-docs/correspondence/r2u2.md.
 //!
@@ -16,7 +16,7 @@
 //! `r2u2_core` gets wrong:
 //!
 //! ```
-//! use r2u2::exec_engine::Monitor;
+//! use r2u2::Monitor;
 //!
 //! let mut cx = mltl::Context::new();
 //! let f = cx.parse_formula("p0 U[0,0] ((p1 U[1,1] p0) U[0,2] p1)")?;
@@ -49,3 +49,7 @@ pub mod tight;
 pub mod half;
 pub mod exec;
 pub mod exec_engine;
+
+// The main executable entry points, so users need not know the module layout.
+pub use exec_engine::{Monitor, monitor_trace};
+pub use exec::ExVerdict;

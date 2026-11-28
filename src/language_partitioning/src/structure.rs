@@ -35,6 +35,7 @@ pub open spec fn all_ok<A>(d: Seq<MltlExt<A>>, n: nat) -> bool {
 // Builders keep intervals well defined and wpd bounded
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: `all_ok` is monotone in the `wpd` bound.
 pub proof fn ok_mono<A>(d: Seq<MltlExt<A>>, n: nat, m: nat)
     requires
         all_ok(d, n),
@@ -44,6 +45,7 @@ pub proof fn ok_mono<A>(d: Seq<MltlExt<A>>, n: nat, m: nat)
 {
 }
 
+/// Helper, not in Isabelle: a well-defined formula alone satisfies `all_ok` with its own `wpd`.
 pub proof fn ok_single<A>(phi: MltlExt<A>)
     requires
         intervals_welldef(to_mltl(phi)),
@@ -55,6 +57,7 @@ pub proof fn ok_single<A>(phi: MltlExt<A>)
     }
 }
 
+/// Helper, not in Isabelle: `all_ok` is kept by appending lists.
 pub proof fn ok_append<A>(d: Seq<MltlExt<A>>, e: Seq<MltlExt<A>>, n: nat)
     requires
         all_ok(d, n),
@@ -67,6 +70,7 @@ pub proof fn ok_append<A>(d: Seq<MltlExt<A>>, e: Seq<MltlExt<A>>, n: nat)
     }
 }
 
+/// Helper, not in Isabelle: `all_ok` is kept by concatenating lists.
 pub proof fn ok_concat<A>(xss: Seq<Seq<MltlExt<A>>>, n: nat)
     requires
         forall|j: int| 0 <= j < xss.len() ==> all_ok(#[trigger] xss[j], n),
@@ -79,6 +83,7 @@ pub proof fn ok_concat<A>(xss: Seq<Seq<MltlExt<A>>>, n: nat)
     }
 }
 
+/// Helper, not in Isabelle: `And_mltl_list` keeps `all_ok`, with the larger of the two bounds.
 pub proof fn ok_and_list<A>(d: Seq<MltlExt<A>>, e: Seq<MltlExt<A>>, n: nat, m: nat)
     requires
         all_ok(d, n),
@@ -93,6 +98,7 @@ pub proof fn ok_and_list<A>(d: Seq<MltlExt<A>>, e: Seq<MltlExt<A>>, n: nat, m: n
     }
 }
 
+/// Helper, not in Isabelle: `Global_mltl_list` keeps `all_ok`, bound `hi + n`.
 pub proof fn ok_global_list<A>(d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<usize>, n: nat)
     requires
         all_ok(d, n),
@@ -108,6 +114,7 @@ pub proof fn ok_global_list<A>(d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<
     }
 }
 
+/// Helper, not in Isabelle: `Future_mltl_list` keeps `all_ok`, bound `hi + n`.
 pub proof fn ok_future_list<A>(d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<usize>, n: nat)
     requires
         all_ok(d, n),
@@ -123,6 +130,7 @@ pub proof fn ok_future_list<A>(d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<
     }
 }
 
+/// Helper, not in Isabelle: `Until_mltl_list` keeps `all_ok`, bound `hi + max(wpd phi, n)`.
 pub proof fn ok_until_list<A>(phi: MltlExt<A>, d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<usize>, n: nat)
     requires
         all_ok(d, n),
@@ -139,6 +147,7 @@ pub proof fn ok_until_list<A>(phi: MltlExt<A>, d: Seq<MltlExt<A>>, lo: usize, hi
     }
 }
 
+/// Helper, not in Isabelle: `Mighty_Release_mltl_list` keeps `all_ok`, bound `hi + max(n, wpd psi)`.
 pub proof fn ok_mighty_release_list<A>(d: Seq<MltlExt<A>>, psi: MltlExt<A>, lo: usize, hi: usize, w: Seq<usize>, n: nat)
     requires
         all_ok(d, n),
@@ -158,6 +167,7 @@ pub proof fn ok_mighty_release_list<A>(d: Seq<MltlExt<A>>, psi: MltlExt<A>, lo: 
     }
 }
 
+/// Helper, not in Isabelle: `Global_mltl_decomp` keeps `all_ok`, bound `a + len + n`.
 pub proof fn Global_mltl_decomp_ok<A>(d: Seq<MltlExt<A>>, a: usize, len: nat, l: Seq<usize>, n: nat)
     requires
         all_ok(d, n),
@@ -435,6 +445,7 @@ proof fn lp_release_ok<A>(l: Seq<usize>, x: MltlExt<A>, a: usize, b: usize, y: M
     ok_append(seq![e0] + head, concat(pieces), bn);
 }
 
+/// Isabelle `LP_mltl_aux_intervals_welldef` (`MLTL_Language_Partition_Proof.thy`).
 pub proof fn LP_mltl_aux_intervals_welldef<A>(phi: MltlExt<A>, psi: MltlExt<A>, k: nat)
     requires
         intervals_welldef(to_mltl(phi)),

@@ -1,9 +1,10 @@
 //! Executable traces: one `HashSet` of true atoms per time step, and the
-//! spec trace (`Seq<Set<usize>>`) each one denotes.
+//! spec trace (`Seq<Set<usize>>`) each one denotes. Shared by every crate
+//! (moved from mltl-eval 2026-11-17, D34).
 use vstd::prelude::*;
 use std::collections::HashSet;
-use mltl_core::mltl::*;
-use mltl_core::properties::*;
+use crate::mltl::*;
+use crate::properties::*;
 
 verus! {
 

@@ -47,6 +47,7 @@ pub struct Fail {
     pub related: usize,
 }
 
+/// Helper, not in Isabelle: both positions of a parse failure are inside the text.
 pub open spec fn fail_ok(e: Fail, len: nat) -> bool {
     e.at <= len && e.related <= len
 }
@@ -79,24 +80,12 @@ pub open spec fn advances(r: Parsed, i: int, len: int) -> bool {
     r is Some ==> i < (r->Some_0).1 <= len
 }
 
+/// Helper, not in Isabelle: copy of a byte vector (`r@ == v@`).
 pub fn copy_vec(v: &Vec<u8>) -> (r: Vec<u8>)
     ensures
         r@ == v@,
 {
-    let mut r: Vec<u8> = Vec::with_capacity(v.len());
-    let mut k = 0;
-    while k < v.len()
-        invariant
-            k <= v.len(),
-            r@ == v@.subrange(0, k as int),
-        decreases v.len() - k,
-    {
-        r.push(v[k]);
-        k = k + 1;
-        proof { assert(r@ =~= v@.subrange(0, k as int)); }
-    }
-    proof { assert(r@ =~= v@); }
-    r
+    v.clone()
 }
 
 /// Deep copy (needed where a desugaring uses an operand twice).

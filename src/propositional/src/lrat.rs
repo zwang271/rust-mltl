@@ -30,10 +30,12 @@ pub open spec fn lit_value(vals: Seq<i8>, l: i32) -> int {
     }
 }
 
+/// Helper, not in Isabelle: every entry of the partial assignment is 0 (unset), 1 or -1.
 pub open spec fn vals_ok(vals: Seq<i8>) -> bool {
     forall|x: int| 0 <= x < vals.len() ==> (#[trigger] vals[x] == 0 || vals[x] == 1 || vals[x] == -1)
 }
 
+/// Helper, not in Isabelle: the partial assignment is empty (every entry 0).
 pub open spec fn all_zero(vals: Seq<i8>) -> bool {
     forall|x: int| 0 <= x < vals.len() ==> #[trigger] vals[x] == 0
 }
@@ -49,6 +51,7 @@ pub open spec fn covered(vals: Seq<i8>, trail: Seq<usize>) -> bool {
         0 <= k < trail.len() && trail[k] as int == x
 }
 
+/// Helper, not in Isabelle: every variable on the trail is below `nv`.
 pub open spec fn trail_ok(trail: Seq<usize>, nv: int) -> bool {
     forall|k: int| 0 <= k < trail.len() ==> (#[trigger] trail[k] as int) < nv
 }
@@ -497,6 +500,7 @@ impl LratChecker {
         self.formula@
     }
 
+    /// Helper, not in Isabelle: the checker invariant (stored clauses follow from the input CNF; `refuted` means it is unsatisfiable).
     pub closed spec fn inv(&self) -> bool {
         &&& self.vals@.len() > 0
         &&& all_zero(self.vals@)
@@ -586,6 +590,7 @@ impl LratChecker {
         Some(r)
     }
 
+    /// Helper, not in Isabelle: whether the empty clause has been derived.
     pub closed spec fn is_refuted(&self) -> bool {
         self.refuted
     }

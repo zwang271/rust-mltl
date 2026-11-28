@@ -54,6 +54,7 @@ pub proof fn exist_first(p: spec_fn(nat) -> bool, lb: nat, i: nat) -> (j: nat)
 // Lifting through the builders
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: if `D` agrees with `x` on `[lo, hi]`, some formula of `Future_mltl_list D` holds exactly when `F_c[lo,hi] x` does.
 pub proof fn Future_mltl_list_sat<A>(d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<usize>, x: MltlExt<A>, pi: Seq<Set<A>>)
     requires
         agrees_on(d, x, pi, lo as nat, hi as nat),
@@ -91,6 +92,7 @@ pub proof fn global_point_semantics<A>(t: usize, w: Seq<usize>, x: MltlExt<A>, p
     }
 }
 
+/// Helper, not in Isabelle: on the single step `t`, some formula of `Global_mltl_list D` holds exactly when `x` holds at `t`.
 pub proof fn Global_mltl_list_point_sat<A>(d: Seq<MltlExt<A>>, t: usize, w: Seq<usize>, x: MltlExt<A>, pi: Seq<Set<A>>)
     requires
         pi.len() > t,
@@ -113,6 +115,7 @@ pub proof fn Global_mltl_list_point_sat<A>(d: Seq<MltlExt<A>>, t: usize, w: Seq<
     }
 }
 
+/// Helper, not in Isabelle: if `D` agrees with `x` on `[lo, hi]`, some formula of `Until_mltl_list` holds exactly when `phi U_c[lo,hi] x` does.
 pub proof fn Until_mltl_list_sat<A>(phi: MltlExt<A>, d: Seq<MltlExt<A>>, lo: usize, hi: usize, w: Seq<usize>, x: MltlExt<A>, pi: Seq<Set<A>>)
     requires
         agrees_on(d, x, pi, lo as nat, hi as nat),
@@ -150,6 +153,7 @@ pub proof fn mighty_release_semantics<A>(x: MltlExt<A>, psi: MltlExt<A>, lo: usi
     reveal_with_fuel(mltl_parse_tree_to_mltl_spec, 3);
 }
 
+/// Helper, not in Isabelle: if `D` agrees with `x` on `[lo, hi]`, some formula of `Mighty_Release_mltl_list` holds exactly when `Mighty_Release_mltl_ext` does.
 pub proof fn Mighty_Release_mltl_list_sat<A>(d: Seq<MltlExt<A>>, psi: MltlExt<A>, lo: usize, hi: usize, w: Seq<usize>, x: MltlExt<A>, pi: Seq<Set<A>>)
     requires
         agrees_on(d, x, pi, lo as nat, hi as nat),
@@ -291,6 +295,7 @@ pub open spec fn blocks_ok(a: usize, b: usize, l: Seq<usize>, s: Seq<nat>) -> bo
     &&& forall|i: int| 0 <= i <= l.len() ==> a <= #[trigger] s[i] <= b + 1
 }
 
+/// Helper, not in Isabelle: the block bounds of a composition of `[a, b]` satisfy `blocks_ok`.
 pub proof fn lemma_blocks_ok(a: usize, b: usize, l: Seq<usize>)
     requires
         a <= b,
@@ -339,6 +344,7 @@ pub proof fn block_of(a: usize, b: usize, l: Seq<usize>, s: Seq<nat>, t: nat) ->
 
 // --- What the block formulas mean (on traces longer than b) ---------------
 
+/// Helper, not in Isabelle: `x And_c y` holds exactly when both do.
 pub proof fn and_ext_semantics<A>(x: MltlExt<A>, y: MltlExt<A>, pi: Seq<Set<A>>)
     ensures
         semantics_mltl_ext(pi, and_mltl_ext(x, y)) == (semantics_mltl_ext(pi, x) && semantics_mltl_ext(pi, y)),

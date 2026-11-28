@@ -41,6 +41,7 @@ pub open spec fn ext_view(t: MltlExtExec) -> MltlExt<usize>
     }
 }
 
+/// Helper, not in Isabelle: a list of executable extended formulas read as spec `MltlExt`s.
 pub open spec fn exts_view(v: Seq<MltlExtExec>) -> Seq<MltlExt<usize>> {
     v.map_values(|t: MltlExtExec| ext_view(t))
 }
@@ -81,24 +82,12 @@ proof fn lemma_exts_view_append(v: Seq<MltlExtExec>, w: Seq<MltlExtExec>)
 // Copies and NNF
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: copy of a `Vec<usize>` (`r@ == v@`).
 pub fn clone_vec_usize(v: &Vec<usize>) -> (r: Vec<usize>)
     ensures
         r@ == v@,
 {
-    let mut r: Vec<usize> = Vec::new();
-    let mut i = 0;
-    while i < v.len()
-        invariant
-            0 <= i <= v.len(),
-            r@ == v@.take(i as int),
-        decreases v.len() - i,
-    {
-        r.push(v[i]);
-        assert(v@.take(i as int).push(v@[i as int]) =~= v@.take(i + 1));
-        i += 1;
-    }
-    assert(v@.take(v.len() as int) =~= v@);
-    r
+    v.clone()
 }
 
 fn single_vec(x: usize) -> (r: Vec<usize>)

@@ -19,6 +19,7 @@ pub open spec fn pair_ok(z: u64, p: int) -> bool {
 /// The even-position mask `0b0101…01`.
 pub const LO: u64 = 0x5555_5555_5555_5555u64;
 
+/// Helper, not in Isabelle: bit `k` of `x & y` is the AND of the two bits.
 pub proof fn lemma_bit_and(x: u64, y: u64, k: u64)
     requires
         k < 64,
@@ -29,6 +30,7 @@ pub proof fn lemma_bit_and(x: u64, y: u64, k: u64)
         requires k < 64u64;
 }
 
+/// Helper, not in Isabelle: bit `k` of `x | y` is the OR of the two bits.
 pub proof fn lemma_bit_or(x: u64, y: u64, k: u64)
     requires
         k < 64,
@@ -39,6 +41,7 @@ pub proof fn lemma_bit_or(x: u64, y: u64, k: u64)
         requires k < 64u64;
 }
 
+/// Helper, not in Isabelle: bit `k` of `x ^ y` is set when the two bits differ.
 pub proof fn lemma_bit_xor(x: u64, y: u64, k: u64)
     requires
         k < 64,
@@ -49,6 +52,7 @@ pub proof fn lemma_bit_xor(x: u64, y: u64, k: u64)
         requires k < 64u64;
 }
 
+/// Helper, not in Isabelle: every bit of `!0` is set.
 pub proof fn lemma_bit_ones(k: u64)
     requires
         k < 64,

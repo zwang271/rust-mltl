@@ -373,6 +373,7 @@ pub open spec fn disjoint_on<A>(d: Seq<MltlExt<A>>, pi: Seq<Set<A>>) -> bool {
             ==> !semantics_mltl_ext(pi, psi2)
 }
 
+/// Helper, not in Isabelle: some formula of `[g]` holds exactly when `g` does.
 pub proof fn sat_some_single<A>(g: MltlExt<A>, pi: Seq<Set<A>>)
     ensures
         sat_some(seq![g], pi) == semantics_mltl_ext(pi, g),
@@ -382,6 +383,7 @@ pub proof fn sat_some_single<A>(g: MltlExt<A>, pi: Seq<Set<A>>)
     }
 }
 
+/// Helper, not in Isabelle: some formula of `x + y` holds exactly when one holds in `x` or in `y`.
 pub proof fn sat_some_append<A>(x: Seq<MltlExt<A>>, y: Seq<MltlExt<A>>, pi: Seq<Set<A>>)
     ensures
         sat_some(x + y, pi) == (sat_some(x, pi) || sat_some(y, pi)),
@@ -400,6 +402,7 @@ pub proof fn sat_some_append<A>(x: Seq<MltlExt<A>>, y: Seq<MltlExt<A>>, pi: Seq<
     }
 }
 
+/// Helper, not in Isabelle: some formula of `concat(xss)` holds exactly when one holds in some `xss[j]`.
 pub proof fn sat_some_concat<A>(xss: Seq<Seq<MltlExt<A>>>, pi: Seq<Set<A>>)
     ensures
         sat_some(concat(xss), pi) == exists|j: int| 0 <= j < xss.len() && #[trigger] sat_some(xss[j], pi),

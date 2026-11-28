@@ -14,20 +14,20 @@ reports false, and proves it is always right.
 
 ## Start here
 
-**[`Monitor`](src/exec_engine.rs#L559)** is the monitor: `Monitor::new(φ)`,
-then [`step`](src/exec_engine.rs#L619)`(state)` once per time step (a
+**[`Monitor`](src/exec_engine.rs#L550)** is the monitor: `Monitor::new(φ)`,
+then [`step`](src/exec_engine.rs#L612)`(state)` once per time step (a
 `HashSet` of the atoms true at that step), then
-[`verdicts`](src/exec_engine.rs#L683)`()`. The `ensures` clause of `step` is
+[`verdicts`](src/exec_engine.rs#L676)`()`. The `ensures` clause of `step` is
 the guarantee: after `k` steps, for every trace that starts with the states
 fed so far,
 
 - every verdict is right: it gives each step `t` it covers the truth value
-  of `φ` at `t` ([`semantics_mltl`](../mltl-core/src/mltl.rs#L164)), and
+  of `φ` at `t` ([`semantics_mltl`](../mltl-core/src/mltl.rs#L166)), and
 - every step `t` with `t + wpd(φ) < k` is covered. `wpd(φ)`
-  ([`wpd`](src/engine.rs#L147)) is the formula's worst-case delay, the sum of
+  ([`wpd`](src/engine.rs#L148)) is the formula's worst-case delay, the sum of
   the upper bounds along its deepest chain of temporal operators.
 
-[`monitor_trace`](src/exec_engine.rs#L738) runs a whole trace, with the same
+[`monitor_trace`](src/exec_engine.rs#L731) runs a whole trace, with the same
 guarantee in its `ensures`.
 
 A verdict `(v, t)` means "`v` at every step after the previous verdict's
@@ -45,12 +45,12 @@ next:
 
 - **History model** ([`engine.rs`](src/engine.rs)): every queue keeps all
   verdicts ever written. Correct for every formula
-  ([`r2u2_sound`](src/soundness.rs#L520)) and on time
-  ([`r2u2_prompt`](src/promptness.rs#L475)).
+  ([`r2u2_sound`](src/soundness.rs#L523)) and on time
+  ([`r2u2_prompt`](src/promptness.rs#L486)).
 - **Ring model** ([`ring_engine.rs`](src/ring_engine.rs)): queues are ring
   buffers with read pointers, as in R2U2. It gives exactly the history
-  model's verdicts ([`r2u2_ring_eq`](src/ring_sim.rs#L1045)) with
-  [`child_slots`](src/ring_engine.rs#L174) slots per queue: 1 for the child
+  model's verdicts ([`r2u2_ring_eq`](src/ring_sim.rs#L1056)) with
+  [`child_slots`](src/ring_engine.rs#L180) slots per queue: 1 for the child
   of a `!` and for the root; for a child of `&` or `U`, C2PO's size plus
   half of the extra a slower child needs, rounded up
   ([`half.rs`](src/half.rs)). Rounding down is not enough: then some traces

@@ -7,6 +7,7 @@ use vstd::prelude::*;
 use crate::lexer::*;
 use crate::printer::*;
 use crate::error::*;
+use crate::parser::copy_vec;
 
 verus! {
 
@@ -15,10 +16,12 @@ verus! {
 pub type ExecSteps = Vec<Vec<Vec<u8>>>;
 pub type SpecSteps = Seq<Seq<Seq<u8>>>;
 
+/// Helper, not in Isabelle: executable names read as byte sequences.
 pub open spec fn names_view(ns: Seq<Vec<u8>>) -> Seq<Seq<u8>> {
     ns.map_values(|n: Vec<u8>| n@)
 }
 
+/// Helper, not in Isabelle: executable trace steps (lists of names) read as spec steps.
 pub open spec fn steps_view(ss: Seq<Vec<Vec<u8>>>) -> SpecSteps {
     ss.map_values(|s: Vec<Vec<u8>>| names_view(s@))
 }
@@ -239,13 +242,6 @@ fn exec_names_at(ts: &Vec<Token<Vec<u8>>>, i: usize, out: &mut Vec<Vec<u8>>, aft
     Err((n, e))
 }
 
-fn copy_vec(v: &Vec<u8>) -> (r: Vec<u8>)
-    ensures
-        r@ == v@,
-{
-    v.clone()
-}
-
 /// `steps_at(ts, i0)` is `acc` followed by `steps_at(ts, i)`.
 pub open spec fn steps_split(ts: Seq<SpecToken>, i0: nat, acc: SpecSteps, i: nat) -> bool {
     steps_at(ts, i0) == match steps_at(ts, i) {
@@ -419,6 +415,7 @@ pub open spec fn names_tokens(ns: Seq<Seq<u8>>) -> Seq<SpecToken>
     }
 }
 
+/// Helper, not in Isabelle: the printed tokens of one step, `{` names `}`.
 pub open spec fn step_tokens(ns: Seq<Seq<u8>>) -> Seq<SpecToken> {
     seq![Token::LBrace] + names_tokens(ns) + seq![Token::RBrace]
 }
@@ -436,6 +433,7 @@ pub open spec fn steps_tokens(ss: SpecSteps) -> Seq<SpecToken>
     }
 }
 
+/// Helper, not in Isabelle: the printed tokens of a trace, `[` steps `]`.
 pub open spec fn trace_print_tokens(ss: SpecSteps) -> Seq<SpecToken> {
     seq![Token::LBrack] + steps_tokens(ss) + seq![Token::RBrack]
 }

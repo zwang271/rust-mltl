@@ -19,6 +19,7 @@ use crate::structure::*;
 
 verus! {
 
+/// Helper, not in Isabelle: `agrees_on` on `[lo, hi]` gives it on any subinterval.
 pub proof fn agrees_on_sub<A>(d: Seq<MltlExt<A>>, x: MltlExt<A>, pi: Seq<Set<A>>, lo: nat, hi: nat, lo2: nat, hi2: nat)
     requires
         agrees_on(d, x, pi, lo, hi),
@@ -152,6 +153,7 @@ pub proof fn head_concat_sat<A>(head: Seq<MltlExt<A>>, pieces: Seq<Seq<MltlExt<A
     }
 }
 
+/// Helper, not in Isabelle: some formula of the Future piece for block `i` holds exactly when that block's formula (`future_block`) does.
 pub proof fn future_piece_sat<A>(a: usize, b: usize, l: Seq<usize>, s: Seq<nat>, x: MltlExt<A>, dx: Seq<MltlExt<A>>, pi: Seq<Set<A>>, i: int)
     requires
         blocks_ok(a, b, l, s),
@@ -176,6 +178,7 @@ pub proof fn future_piece_sat<A>(a: usize, b: usize, l: Seq<usize>, s: Seq<nat>,
     }
 }
 
+/// Helper, not in Isabelle: some formula of the Until piece for block `i` holds exactly when that block's formula (`until_block`) does.
 pub proof fn until_piece_sat<A>(a: usize, b: usize, l: Seq<usize>, s: Seq<nat>, x: MltlExt<A>, y: MltlExt<A>, dy: Seq<MltlExt<A>>, pi: Seq<Set<A>>, i: int)
     requires
         blocks_ok(a, b, l, s),
@@ -200,6 +203,7 @@ pub proof fn until_piece_sat<A>(a: usize, b: usize, l: Seq<usize>, s: Seq<nat>, 
     }
 }
 
+/// Helper, not in Isabelle: some formula of the Release piece for block `i` holds exactly when that block's formula (`release_block`) does.
 pub proof fn release_piece_sat<A>(a: usize, b: usize, l: Seq<usize>, s: Seq<nat>, x: MltlExt<A>, y: MltlExt<A>, dx: Seq<MltlExt<A>>, pi: Seq<Set<A>>, i: int)
     requires
         blocks_ok(a, b, l, s),

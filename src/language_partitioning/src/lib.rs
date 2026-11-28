@@ -11,8 +11,7 @@
 //! crate):
 //!
 //! ```
-//! use language_partitioning::exec::LP_mltl;
-//! use language_partitioning::splits::{with_compositions, with_width};
+//! use language_partitioning::{with_compositions, with_width, LP_mltl};
 //!
 //! let mut cx = mltl::Context::new();
 //! let f = cx.parse_formula("F[0,8] x")?;
@@ -43,3 +42,7 @@ pub mod union;
 pub mod disjoint;
 pub mod exec;
 pub mod splits;
+
+// The main executable entry points, so users need not know the module layout.
+pub use exec::{LP_mltl, MltlExtExec};
+pub use splits::{with_width, with_compositions};

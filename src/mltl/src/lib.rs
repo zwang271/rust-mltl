@@ -117,11 +117,11 @@ pub use mltl_sat;
 pub use r2u2;
 pub use west;
 
-pub use mltl_core::mltl::Mltl;
+pub use mltl_core::Mltl;
 pub use mltl_parse::ParseError;
 /// An R2U2 verdict: `val` holds at every step after the previous verdict's
 /// `time`, up to and including `time`.
-pub use r2u2::exec::ExVerdict as Verdict;
+pub use r2u2::ExVerdict as Verdict;
 
 /// A formula with numbered atoms, as the algorithms take it.
 pub type Formula = Mltl<usize>;
@@ -304,9 +304,7 @@ impl Context {
 
     fn trace_text(&self, trace: &[HashSet<usize>]) -> String {
         // Every atom is below the bound, so every atom is printed.
-        let bound = trace.iter().flatten().max().map_or(0, |&m| m + 1);
-        // The printer only emits ASCII.
-        String::from_utf8(self.0.print_trace(&trace.to_vec(), bound)).expect("printer output is ASCII")
+        ascii(self.0.print_trace(trace, atom_bound(trace)), "printer output")
     }
 
     /// WEST: regular expressions that together match exactly the traces
@@ -325,15 +323,14 @@ impl Context {
     /// a trace at least `complen(f)` long satisfies `f` exactly when it
     /// matches one of the lines.
     pub fn west(&self, f: &Formula) -> Result<String, Error> {
-        if !r2u2::exec_engine::intervals_welldef_ex(f) {
+        if !mltl_core::properties::intervals_welldef_exec(f) {
             return Err(Error::BadInterval);
         }
-        let r = west::api::fast_reg_checked(f).ok_or(Error::TooLarge)?;
+        let r = west::fast_reg_checked(f).ok_or(Error::TooLarge)?;
         let names: Vec<String> = (0..r.n).map(|k| self.formula_text(&Mltl::Prop(k))).collect();
         let mut out = format!("# {}\n", names.join(","));
         for i in 0..r.traces.len() {
-            // WEST text is ASCII.
-            out.push_str(&String::from_utf8(west::api::trace_to_text(&r, i)).expect("WEST text is ASCII"));
+            out.push_str(&ascii(west::trace_to_text(&r, i), "WEST text"));
             out.push('\n');
         }
         Ok(out)
@@ -360,8 +357,7 @@ impl Context {
     }
 
     fn formula_text(&self, f: &Formula) -> String {
-        // The printer only emits ASCII.
-        String::from_utf8(self.0.print(f)).expect("printer output is ASCII")
+        ascii(self.0.print(f), "printer output")
     }
 }
 
@@ -439,6 +435,18 @@ impl fmt::Display for Warning {
     }
 }
 
+/// One more than the largest atom in `trace` (0 for a trace without atoms),
+/// so every atom of the trace is below it.
+fn atom_bound(trace: &[HashSet<usize>]) -> usize {
+    trace.iter().flatten().max().map_or(0, |&m| m + 1)
+}
+
+/// Text from bytes that the verified printers emit. They only emit ASCII,
+/// so the conversion cannot fail; `what` names the source if it ever did.
+fn ascii(bytes: Vec<u8>, what: &str) -> String {
+    String::from_utf8(bytes).unwrap_or_else(|_| panic!("{what} is ASCII"))
+}
+
 /// The atoms of a formula.
 fn atoms_of(f: &Formula) -> HashSet<usize> {
     fn go(f: &Formula, out: &mut HashSet<usize>) {
@@ -466,8 +474,7 @@ fn atoms_of(f: &Formula) -> HashSet<usize> {
 /// 4× faster to evaluate on large traces than the sets themselves.
 pub fn eval(f: &Formula, trace: &[HashSet<usize>]) -> bool {
     // `from_sets` needs every atom of the trace below the bound.
-    let bound = trace.iter().flatten().max().map_or(0, |&m| m + 1);
-    let bits = mltl_eval::BitTrace::from_sets(trace, bound);
+    let bits = mltl_eval::BitTrace::from_sets(trace, atom_bound(trace));
     mltl_eval::mltl_eval_bottom_up_bits(f, &bits)
 }
 
@@ -475,13 +482,13 @@ pub fn eval(f: &Formula, trace: &[HashSet<usize>]) -> bool {
 /// non-empty continuation `rho`, the result holds iff `prefix ++ rho`
 /// satisfies `f`. A result of `True` or `False` is a final verdict.
 pub fn progress(f: &Formula, prefix: &[HashSet<usize>]) -> Formula {
-    formula_progression::extended::prog(f, prefix)
+    formula_progression::prog(f, prefix)
 }
 
 /// [`progress`] without simplification: the AFP algorithm exactly as
 /// published (its formulas grow with every step).
 pub fn progress_afp(f: &Formula, prefix: &[HashSet<usize>]) -> Formula {
-    formula_progression::algorithm::formula_progression(f, prefix)
+    formula_progression::formula_progression(f, prefix)
 }
 
 /// Partition `f` into formulas that together hold exactly when `f` does
@@ -495,8 +502,8 @@ pub fn partition(f: &Formula, width: usize, depth: usize) -> Result<Vec<Formula>
     if width == 0 {
         return Err(Error::BadSplit);
     }
-    let t = language_partitioning::splits::with_width(f, width).ok_or(Error::BadSplit)?;
-    Ok(language_partitioning::exec::LP_mltl(&t, depth))
+    let t = language_partitioning::with_width(f, width).ok_or(Error::BadSplit)?;
+    Ok(language_partitioning::LP_mltl(&t, depth))
 }
 
 /// [`partition`] with an explicit split per temporal operator, in reading
@@ -531,8 +538,8 @@ where
     I: AsRef<[usize]>,
 {
     let comps: Vec<Vec<usize>> = splits.into_iter().map(|s| s.as_ref().to_vec()).collect();
-    let t = language_partitioning::splits::with_compositions(f, &comps).ok_or(Error::BadSplit)?;
-    Ok(language_partitioning::exec::LP_mltl(&t, depth))
+    let t = language_partitioning::with_compositions(f, &comps).ok_or(Error::BadSplit)?;
+    Ok(language_partitioning::LP_mltl(&t, depth))
 }
 
 /// What [`sat`] found.
@@ -555,17 +562,16 @@ pub enum Sat {
 /// Needs `cadical` on the `PATH` (or `$CADICAL`); otherwise
 /// [`Error::SolverMissing`].
 pub fn sat(f: &Formula) -> Result<Sat, Error> {
-    if !r2u2::exec_engine::intervals_welldef_ex(f) {
+    if !mltl_core::properties::intervals_welldef_exec(f) {
         return Err(Error::BadInterval);
     }
-    let bin = std::env::var("CADICAL").unwrap_or_else(|_| "cadical".to_string());
-    if std::process::Command::new(&bin).arg("--version").output().is_err() {
+    if !mltl_sat::cadical::cadical_available() {
         return Err(Error::SolverMissing);
     }
-    match mltl_sat::solve::solve(f) {
-        Some((mltl_sat::solve::Answer::Sat(t), _)) => Ok(Sat::Sat(t)),
-        Some((mltl_sat::solve::Answer::Unsat, _)) => Ok(Sat::Unsat),
-        Some((mltl_sat::solve::Answer::Unknown, _)) => Ok(Sat::Unknown),
+    match mltl_sat::solve(f) {
+        Some((mltl_sat::Answer::Sat(t), _)) => Ok(Sat::Sat(t)),
+        Some((mltl_sat::Answer::Unsat, _)) => Ok(Sat::Unsat),
+        Some((mltl_sat::Answer::Unknown, _)) => Ok(Sat::Unknown),
         None => Err(Error::TooLarge),
     }
 }
@@ -575,29 +581,31 @@ pub fn sat(f: &Formula) -> Result<Sat, Error> {
 /// trace; and every step `t` with `t + wpd(f) < trace.len()` is covered
 /// (`wpd` = the formula's worst-case delay). See [`Verdict`].
 pub fn monitor(f: &Formula, trace: &[HashSet<usize>]) -> Result<Vec<Verdict>, Error> {
-    if !r2u2::exec_engine::intervals_welldef_ex(f) {
+    if !mltl_core::properties::intervals_welldef_exec(f) {
         return Err(Error::BadInterval);
     }
-    r2u2::exec_engine::monitor_trace(f, &trace.to_vec()).ok_or(Error::TooLarge)
+    r2u2::monitor_trace(f, trace).ok_or(Error::TooLarge)
 }
 
 /// The R2U2 monitor, fed one step at a time. Same guarantee as [`monitor`],
 /// after every step.
-pub struct Monitor(r2u2::exec_engine::Monitor);
+pub struct Monitor(r2u2::Monitor, bool);
 
 impl Monitor {
     /// A monitor for `f`.
     pub fn new(f: &Formula) -> Result<Monitor, Error> {
-        if !r2u2::exec_engine::intervals_welldef_ex(f) {
+        if !mltl_core::properties::intervals_welldef_exec(f) {
             return Err(Error::BadInterval);
         }
-        r2u2::exec_engine::Monitor::new(f).map(Monitor).ok_or(Error::TooLarge)
+        r2u2::Monitor::new(f).map(|m| Monitor(m, false)).ok_or(Error::TooLarge)
     }
 
     /// Feed the atoms true at the next step. After an error the monitor
     /// stops.
     pub fn step(&mut self, state: &HashSet<usize>) -> Result<(), Error> {
-        if self.0.step(state) { Ok(()) } else { Err(Error::TooLarge) }
+        // r2u2's `step` takes its tree and restores it only on success: never call it again after a failure
+        if self.1 { return Err(Error::TooLarge); }
+        if self.0.step(state) { Ok(()) } else { self.1 = true; Err(Error::TooLarge) }
     }
 
     /// Every verdict so far.
@@ -617,12 +625,43 @@ pub fn value_at(v: &[Verdict], t: usize) -> Option<bool> {
     v.iter().find(|x| x.time >= t).map(|x| x.val)
 }
 
+/// The computation length of `f` (`complen_mltl`): how many trace steps
+/// decide it. `Err(TooLarge)` if it overflows `usize`.
+///
+/// ```
+/// let mut cx = mltl::Context::new();
+/// let f = cx.parse_formula("F[0,3] (p U[0,2] q)")?;
+/// assert_eq!(mltl::complen(&f)?, 6);
+/// # Ok::<(), mltl::Error>(())
+/// ```
+pub fn complen(f: &Formula) -> Result<usize, Error> {
+    mltl_core::properties::complen_exec(f).ok_or(Error::TooLarge)
+}
+
 /// Negation normal form: negations pushed down to the atoms; same meaning.
 pub fn nnf(f: &Formula) -> Formula {
-    mltl_core::properties::convert_nnf(f)
+    mltl_core::convert_nnf(f)
 }
 
 /// Boolean normal form: only `true`, atoms, `!`, `&` and `U`; same meaning.
 pub fn bnf(f: &Formula) -> Formula {
-    mltl_core::properties::convert_bnf(f)
+    mltl_core::convert_bnf(f)
+}
+
+#[cfg(test)]
+mod monitor_failed_tests {
+    use super::*;
+
+    /// After an error the front-door monitor keeps returning the error and never calls r2u2 again (which would panic).
+    /// A real overflow needs `usize::MAX` steps, so the failed state is set directly.
+    #[test]
+    fn step_after_error_returns_err() {
+        let mut cx = Context::new();
+        let f = cx.parse_formula("F[0,2] p").unwrap();
+        let mut m = Monitor::new(&f).unwrap();
+        assert!(m.step(&HashSet::new()).is_ok());
+        m.1 = true;
+        assert!(matches!(m.step(&HashSet::new()), Err(Error::TooLarge)));
+        assert!(matches!(m.step(&HashSet::new()), Err(Error::TooLarge)));
+    }
 }

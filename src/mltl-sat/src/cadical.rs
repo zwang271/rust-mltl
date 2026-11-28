@@ -17,6 +17,17 @@ pub fn clock_ns() -> u64 {
     START.get_or_init(Instant::now).elapsed().as_nanos() as u64
 }
 
+/// The CaDiCaL binary to run: `$CADICAL` if set, else `cadical` (looked up
+/// on the `PATH`).
+pub fn cadical_bin() -> String {
+    std::env::var("CADICAL").unwrap_or_else(|_| "cadical".to_string())
+}
+
+/// Whether [`cadical_bin`] can be started (`cadical --version` runs).
+pub fn cadical_available() -> bool {
+    Command::new(cadical_bin()).arg("--version").output().is_ok()
+}
+
 static COUNTER: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// Run CaDiCaL (binary `cadical` on `PATH`, or `$CADICAL`) on a CNF.
@@ -45,8 +56,7 @@ pub fn run_cadical(cnf: &[Vec<i32>]) -> SolverOutput {
             let _ = writeln!(out, "0");
         }
     }
-    let bin = std::env::var("CADICAL").unwrap_or_else(|_| "cadical".to_string());
-    let result = Command::new(bin)
+    let result = Command::new(cadical_bin())
         .args(["-q", "--lrat", "--binary=false"])
         .arg(&cnf_path)
         .arg(&proof_path)

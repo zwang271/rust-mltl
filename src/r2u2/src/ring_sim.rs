@@ -1,14 +1,14 @@
 //! The ring monitor computes exactly what the history monitor computes
-//! ([`r2u2_ring_eq`]), so soundness and promptness hold for it
-//! ([`r2u2_ring_correct`]) with [`child_slots`] slots per child queue: 1 for
+//! (`r2u2_ring_eq`), so soundness and promptness hold for it
+//! (`r2u2_ring_correct`) with `child_slots` slots per child queue: 1 for
 //! the child of a NOT, `⌈(x + y)/2⌉ + 1` for a child `c` of a binary node,
 //! with `x = w − bpd(c)` (`w = wpd(operands)` of the reader) and
-//! `y = wpd(sibling) − bpd(c)`. Write `w_c` for this slack ([`ring_slack`]),
+//! `y = wpd(sibling) − bpd(c)`. Write `w_c` for this slack (`ring_slack`),
 //! so the ring has `w_c + 1` slots.
 //!
-//! Pointer invariant ([`ptr_inv`]) before each pass of step `n`, with the
+//! Pointer invariant (`ptr_inv`) before each pass of step `n`, with the
 //! child's coverage bound `cap = (n + 1) − bpd(c)` as `m` (`tight.rs`:
-//! [`cov_ub`] — a node cannot have covered more): the pointer is at an entry
+//! `cov_ub` — a node cannot have covered more): the pointer is at an entry
 //! `j` at or before the reader's first needed entry, and either at most `w_c`
 //! entries from `j` to the end, or `w_c + 1` and the child has covered all of
 //! `cap` (so it cannot add an entry before the next read), or the reader needs
@@ -21,10 +21,10 @@
 //! in the last pass of a step every reader already reads at `(n + 1) − w`
 //! (`queue_size.rs : lemma_last_ready`), which is what the next step's bound
 //! `cap + 1` needs. When `c` is the slower child (`x > y`) the room comes from
-//! the potential of `half.rs` ([`lemma_child_rooms`]). For the child of a NOT the reader is always at or past
-//! everything the child wrote (`tight.rs`: [`not_caught`]), so only the
+//! the potential of `half.rs` (`lemma_child_rooms`). For the child of a NOT the reader is always at or past
+//! everything the child wrote (`tight.rs`: `not_caught`), so only the
 //! child's newest entry can still be needed and one slot is enough
-//! ([`lemma_child_read_caught`]).
+//! (`lemma_child_read_caught`).
 use vstd::prelude::*;
 use mltl_core::mltl::*;
 use mltl_core::parse_tree::*;
@@ -48,6 +48,7 @@ verus! {
 // first_idx under appends
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: `first_idx` is monotone in the time.
 pub proof fn lemma_first_idx_mono(c: Seq<Verdict>, t1: nat, t2: nat)
     requires
         t1 <= t2,
@@ -62,6 +63,7 @@ pub proof fn lemma_first_idx_mono(c: Seq<Verdict>, t1: nat, t2: nat)
     }
 }
 
+/// Helper, not in Isabelle: `first_idx` after pushing a verdict.
 pub proof fn lemma_first_idx_push(c: Seq<Verdict>, v: Verdict, t: nat)
     ensures
         first_idx(c.push(v), t) == (if first_idx(c, t) < c.len() { first_idx(c, t) }
@@ -86,6 +88,7 @@ pub proof fn lemma_first_idx_push(c: Seq<Verdict>, v: Verdict, t: nat)
     }
 }
 
+/// Helper, not in Isabelle: `first_idx` after replacing the last verdict by a later one.
 pub proof fn lemma_first_idx_update_last(c: Seq<Verdict>, v: Verdict, t: nat)
     requires
         c.len() > 0,
@@ -170,6 +173,7 @@ pub open spec fn ptr_room(j: nat, c: Seq<Verdict>, tau: nat, w: nat, m: nat, cov
     ||| (first_idx(c, tau) >= c.len() && c.len() - j <= 1)
 }
 
+/// Helper, not in Isabelle: read pointer `rd` sits at history index `j` and the ring has room for what is still to be read.
 pub open spec fn ptr_at(j: nat, rd: nat, c: Seq<Verdict>, size: nat, tau: nat, w: nat, m: nat, cov: nat) -> bool {
     &&& j < c.len()
     &&& rd == j as int % (size as int)
@@ -332,6 +336,7 @@ pub proof fn lemma_cap_slack(k: nat, w: nat, b: nat)
 // The ring tree invariant
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: the node's ring abstracts its compacted history and has `size` slots.
 pub open spec fn rnode_ok(d: RNode, size: nat) -> bool {
     ring_abs(d.ring, compact(d.all_values)) && d.ring.slots.len() == size
 }
@@ -360,6 +365,7 @@ pub open spec fn rtree_inv<A>(t: RTree<A>, size: nat, m: nat) -> bool
     }
 }
 
+/// Helper, not in Isabelle: `abs_tree` keeps the formula, the root data's abstraction and the size.
 pub proof fn lemma_abs_shape<A>(t: RTree<A>)
     ensures
         mltl_parse_tree_to_mltl_spec(abs_tree(t)) == mltl_parse_tree_to_mltl_spec(t),
@@ -435,6 +441,7 @@ pub proof fn lemma_update_prompt<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat, progres
     }
 }
 
+/// Helper, not in Isabelle: every tree is prompt at time 0.
 pub proof fn lemma_prompt_zero<A>(t: Tree<A>)
     ensures
         tree_prompt(t, 0),
@@ -531,6 +538,7 @@ pub proof fn lemma_child_read_caught<A>(c: RTree<A>, c2: RTree<A>, rd: nat, tau:
 // One pass
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: storing an operator's result keeps `rnode_ok` and matches `with_scq` on the list-queue side.
 pub proof fn lemma_store_ok(d: RNode, q: Scq, size: nat)
     requires
         rnode_ok(d, size),
@@ -904,6 +912,7 @@ pub proof fn lemma_sim_update<A>(t: RTree<A>, size: nat, pi: Seq<Set<A>>, n: nat
 // Time steps, runs, and the main theorems
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: the ring reloop passes simulate the list-queue ones.
 pub proof fn lemma_sim_repeat<A>(t: RTree<A>, size: nat, pi: Seq<Set<A>>, n: nat, fuel: nat)
     requires
         rtree_inv(t, size, n + 1),
@@ -941,6 +950,7 @@ pub proof fn lemma_sim_repeat<A>(t: RTree<A>, size: nat, pi: Seq<Set<A>>, n: nat
     }
 }
 
+/// Helper, not in Isabelle: one ring engine step simulates the list-queue step.
 pub proof fn lemma_sim_step<A>(t: RTree<A>, size: nat, pi: Seq<Set<A>>, n: nat)
     requires
         rtree_inv(t, size, n + 1),
@@ -974,6 +984,7 @@ pub proof fn lemma_sim_step<A>(t: RTree<A>, size: nat, pi: Seq<Set<A>>, n: nat)
     lemma_sim_repeat(t1, size, pi, n, 2 * size_parse_tree(t) * (n + 1) + 1);
 }
 
+/// Helper, not in Isabelle: a ring run of `k` steps simulates the list-queue run.
 pub proof fn lemma_sim_run<A>(t: RTree<A>, size: nat, pi: Seq<Set<A>>, k: nat)
     requires
         rtree_inv(t, size, 1),

@@ -1,12 +1,12 @@
 //! The monitor with bounded ring-buffer queues (Isabelle's SCQ model with
-//! read pointers). Same operators as the history model ([`not_core`],
-//! [`and_core`], [`until_core`] take what was read); the queues are rings,
-//! reads go through [`ring_read`] from the reader's pointers, writes through
-//! [`ring_write`]. Each node also keeps `all_values`, the ghost record of
+//! read pointers). Same operators as the history model (`not_core`,
+//! `and_core`, `until_core` take what was read); the queues are rings,
+//! reads go through `ring_read` from the reader's pointers, writes through
+//! `ring_write`. Each node also keeps `all_values`, the ghost record of
 //! everything it wrote (Isabelle's field of the same name); for the root
 //! that is the monitor's output.
 //!
-//! Queue sizes ([`child_slots`]): the child of a NOT gets 1 slot, a child `c`
+//! Queue sizes (`child_slots`): the child of a NOT gets 1 slot, a child `c`
 //! of a binary node with sibling `s` gets `⌈(x + y)/2⌉ + 1` with
 //! `x = wpd(operands) − bpd(c)` and `y = wpd(s) − bpd(c)` (`half.rs`), the
 //! root gets 1.
@@ -43,10 +43,12 @@ pub open spec fn rscq(d: RNode) -> Scq {
     Scq { all_values: d.all_values, next_time: d.next_time }
 }
 
+/// Helper, not in Isabelle: a ring node read as the list-queue node data.
 pub open spec fn abs_node(d: RNode) -> NodeData {
     NodeData { scq: rscq(d), obs: d.obs }
 }
 
+/// Helper, not in Isabelle: a ring tree read as a list-queue tree.
 pub open spec fn abs_tree<A>(t: RTree<A>) -> Tree<A>
     decreases t,
 {
@@ -66,6 +68,7 @@ pub open spec fn abs_tree<A>(t: RTree<A>) -> Tree<A>
     }
 }
 
+/// Helper, not in Isabelle: the root node's ring.
 pub open spec fn get_ring<A>(t: RTree<A>) -> Ring {
     get_aux_data(t).ring
 }
@@ -127,6 +130,7 @@ pub open spec fn mltl_update_r<A>(t: RTree<A>, state: Set<A>, n: nat, progress: 
     }
 }
 
+/// Helper, not in Isabelle: ring version of `repeat_mltl_update` (reloop passes until no progress or no fuel).
 pub open spec fn repeat_mltl_update_r<A>(t: RTree<A>, state: Set<A>, n: nat, fuel: nat) -> RTree<A>
     decreases fuel,
 {
@@ -138,11 +142,13 @@ pub open spec fn repeat_mltl_update_r<A>(t: RTree<A>, state: Set<A>, n: nat, fue
     }
 }
 
+/// Helper, not in Isabelle: ring version of `r2u2_engine_step`.
 pub open spec fn r2u2_engine_step_r<A>(t: RTree<A>, state: Set<A>, n: nat) -> RTree<A> {
     let (t1, _p) = mltl_update_r(t, state, n, LoopProgress::FirstLoop);
     repeat_mltl_update_r(t1, state, n, 2 * size_parse_tree(t) * (n + 1) + 1)
 }
 
+/// Helper, not in Isabelle: ring version of `r2u2_run` (the first `k` steps of `pi`).
 pub open spec fn r2u2_run_r<A>(t: RTree<A>, pi: Seq<Set<A>>, k: nat) -> RTree<A>
     decreases k,
 {
@@ -180,11 +186,12 @@ pub open spec fn operands_wpd_of<A>(f: Mltl<A>) -> nat {
     match f {
         Mltl::Not(phi) | Mltl::Future(_, _, phi) | Mltl::Global(_, _, phi) => wpd(*phi),
         Mltl::And(phi, psi) | Mltl::Or(phi, psi) | Mltl::Until(phi, _, _, psi) | Mltl::Release(phi, _, _, psi) =>
-            crate::operators::max_nat(wpd(*phi), wpd(*psi)),
+            max_nat(wpd(*phi), wpd(*psi)),
         _ => 0,
     }
 }
 
+/// Helper, not in Isabelle: a fresh ring node with `size` slots, next time `tau` and observer bounds `lb`, `ub`.
 pub open spec fn initial_rnode(size: nat, tau: nat, lb: nat, ub: nat) -> RNode {
     RNode { ring: empty_ring(size), all_values: Seq::empty(), next_time: tau, rd_left: 0, rd_right: 0,
         obs: initial_observer(lb, ub) }

@@ -3,7 +3,7 @@
 //!
 //! The ring buffer of the real algorithm (`scq_values`, `write_ptr`, read
 //! pointers) is not modelled yet. What an unbounded ring would hold is
-//! [`scq_entries`], the compaction of the history; reads search it.
+//! `scq_entries`, the compaction of the history; reads search it.
 use vstd::prelude::*;
 use crate::verdict::*;
 

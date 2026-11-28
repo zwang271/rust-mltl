@@ -24,6 +24,7 @@ pub open spec fn level(f: SpecFormula) -> nat {
     }
 }
 
+/// Helper, not in Isabelle: the tokens of `[a,b]`.
 pub open spec fn interval_tokens(a: usize, b: usize) -> Seq<SpecToken> {
     seq![Token::LBrack, Token::Num(a), Token::Comma, Token::Num(b), Token::RBrack]
 }
@@ -317,6 +318,7 @@ pub open spec fn glue(t1: SpecToken, t2: SpecToken) -> bool {
         || t2 is RParen || t2 is RBrack || t2 is RBrace || t2 is Comma || t2 is LBrack
 }
 
+/// Helper, not in Isabelle: the text between two printed tokens: nothing if they glue, else one space.
 pub open spec fn separator(t1: SpecToken, t2: SpecToken) -> Seq<u8> {
     if glue(t1, t2) { Seq::empty() } else { seq![32u8] }
 }
@@ -339,10 +341,12 @@ pub open spec fn print_text(f: SpecFormula) -> Seq<u8> {
     render(print_tokens(f))
 }
 
+/// Helper, not in Isabelle: a name token carries a valid name.
 pub open spec fn valid_token(t: SpecToken) -> bool {
     t is Name ==> valid_name(t->Name_0)
 }
 
+/// Helper, not in Isabelle: every token is `valid_token`.
 pub open spec fn valid_tokens(ts: Seq<SpecToken>) -> bool {
     forall|k: int| 0 <= k < ts.len() ==> valid_token(#[trigger] ts[k])
 }
@@ -403,6 +407,7 @@ proof fn lemma_digits_end_run(s: Seq<u8>, i: nat, e: nat)
     if i < e { lemma_digits_end_run(s, i + 1, e); }
 }
 
+/// Helper, not in Isabelle: `digits(v)` is nonempty and all digits.
 pub proof fn lemma_digits(v: nat)
     ensures
         digits(v).len() >= 1,

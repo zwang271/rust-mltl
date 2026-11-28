@@ -22,7 +22,7 @@ intervals and a trace `π`, the result `r` satisfies:
 [`prog_owned`](src/extended.rs#L279) is the same function taking `f` by
 value (no copy when progressing step by step), with the same guarantees.
 
-**[`formula_progression`](src/algorithm.rs#L491)** is the AFP algorithm
+**[`formula_progression`](src/algorithm.rs#L493)** is the AFP algorithm
 exactly as published, without simplification, so its formulas grow with
 every step. Its `ensures` states AFP's two main theorems for the result:
 the continuation property above (Theorem 2), and that on a trace at least as
@@ -34,10 +34,10 @@ Both take a `Mltl<usize>` and a trace in `mltl-eval`'s format
 
 ## What the guarantees mean
 
-"Satisfies" is [`semantics_mltl`](../mltl-core/src/mltl.rs#L164), the AFP
+"Satisfies" is [`semantics_mltl`](../mltl-core/src/mltl.rs#L166), the AFP
 semantics of MLTL. The other terms in the statements:
 [`intervals_welldef`](../mltl-core/src/properties.rs#L17) (every `[a,b]`
-has `a ≤ b`), [`complen_mltl`](../mltl-core/src/properties.rs#L758) (trace
+has `a ≤ b`), [`complen_mltl`](../mltl-core/src/properties.rs#L775) (trace
 length needed to decide a formula) and
 [`semantic_equiv`](../mltl-core/src/properties.rs#L35) (same truth value on
 every trace).
@@ -52,10 +52,10 @@ The algorithms the results are equal to, as in the Isabelle sources:
 - [`satisfiability_preservation`](src/correctness.rs#L186) (AFP Theorem 2):
   the rest of the trace satisfies the progressed formula iff the whole trace
   satisfies the original.
-- [`formula_progression_correctness`](src/correctness.rs#L595) (AFP
+- [`formula_progression_correctness`](src/correctness.rs#L600) (AFP
   Theorem 3): on a long-enough trace, the result is equivalent to `True`
   iff the trace satisfies the formula.
-- [`simp_mltl_correct`](src/simp.rs#L401): the simplifier never changes a
+- [`simp_mltl_correct`](src/simp.rs#L407): the simplifier never changes a
   formula's meaning. This is why simplifying does not weaken the guarantee.
 - [`prog_early_eval`](src/extended.rs#L192): main theorem of the unpublished
   `Formula_Progression_Extended.thy`. A `True`/`False` result from `prog`

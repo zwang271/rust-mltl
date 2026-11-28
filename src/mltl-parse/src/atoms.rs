@@ -25,10 +25,10 @@ broadcast use vstd::std_specs::hash::group_hash_axioms;
 
 /// Atom names and their numbers.
 ///
-/// Spec view: [`Atoms::names`] (every name numbered so far) and
-/// [`Atoms::num`] (each name's number). Every method keeps the numbers of
+/// Spec view: `Atoms::names` (every name numbered so far) and
+/// `Atoms::num` (each name's number). Every method keeps the numbers of
 /// names already in the table, and different names always have different
-/// numbers ([`Atoms::injective`]).
+/// numbers (`Atoms::injective`).
 pub struct Atoms {
     /// The non-`pN` names and their numbers (`table_ok` with `lo`, `next`).
     entries: Vec<(Vec<u8>, usize)>,
@@ -566,7 +566,7 @@ impl Atoms {
     /// `steps[i]`. Names not in the table yet are numbered first
     /// ([`Atoms::add_names`]). The numbered trace agrees with the named one
     /// on every name in the table, so a formula parsed with this table has
-    /// the same truth value on both ([`lemma_numbering_semantics`]).
+    /// the same truth value on both (`lemma_numbering_semantics`).
     pub fn trace(&mut self, steps: &Vec<Vec<Vec<u8>>>) -> (r: Result<Vec<HashSet<usize>>, (usize, usize, ErrorKind)>)
         requires
             old(self).wf(),
@@ -696,7 +696,7 @@ impl Atoms {
     /// (`pk` for numbers without a name), listing only atoms below `n`.
     /// The text denotes a trace whose steps hold, as numbers, exactly the
     /// atoms below `n` of `t`'s steps.
-    pub fn print_trace(&self, t: &Vec<HashSet<usize>>, n: usize) -> (r: Vec<u8>)
+    pub fn print_trace(&self, t: &[HashSet<usize>], n: usize) -> (r: Vec<u8>)
         requires
             self.wf(),
         ensures
@@ -813,6 +813,7 @@ impl Atoms {
                     ((#[trigger] t@[a]@.contains(x) && x < n) <==> exists|m: int| 0 <= m < steps_view(steps@)[a].len() && #[trigger] (self.num())(steps_view(steps@)[a][m]) == x));
             }
         }
+        assert(i == t@.len());
         let r = print_trace(&steps);
         proof {
             assert(trace_denotes(r@, steps_view(steps@)));
@@ -879,7 +880,7 @@ impl Atoms {
         r
     }
 
-    /// `g` with every atom number replaced by a name ([`Atoms::name_of`]):
+    /// `g` with every atom number replaced by a name (`Atoms::name_of`):
     /// numbering the result with this table gives back `g`.
     pub fn name(&self, g: &Mltl<usize>) -> (r: ExecFormula)
         requires

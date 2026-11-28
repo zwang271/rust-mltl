@@ -2,7 +2,7 @@
 
 Compares four WEST implementations on upstream WEST's own benchmark
 formulas: the verified fast version ([`fast_reg_checked`](../src/api.rs#L40)),
-the verified faithful port ([`simp_pad_WEST_reg`](../src/exec.rs#L1359)),
+the verified faithful port ([`simp_pad_WEST_reg`](../src/exec.rs#L1366)),
 and upstream WEST's Rust and C++ (bitset) versions.
 
 ## Result (hard sets, 30 formulas per file, 10 s limit per formula)

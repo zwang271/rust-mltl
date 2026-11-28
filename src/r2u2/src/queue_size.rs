@@ -1,14 +1,14 @@
 //! Queue sizes, at the history level: in every pass of every time step,
 //! when a node reads a child, the child's stored (compacted) entries at or
 //! after the reader's `next_time` are at most `wpd(operands) + 1`
-//! ([`r2u2_queue_sizes`]). Those are the entries a ring buffer must still
+//! (`r2u2_queue_sizes`). Those are the entries a ring buffer must still
 //! hold for the read to see what the unbounded queue would show; so a ring
-//! of [`child_queue_size`] slots per child is enough (the ring layer will
+//! of `child_queue_size` slots per child is enough (the ring layer will
 //! use this).
 //!
 //! Why: the entries have distinct time steps, all in `[next_time, n + 1)`
-//! ([`lemma_backlog_bound`]), and the reader is at most `wpd(operands)`
-//! steps behind (promptness: [`nodes_ready`]).
+//! (`lemma_backlog_bound`), and the reader is at most `wpd(operands)`
+//! steps behind (promptness: `nodes_ready`).
 //!
 //! Isabelle sizes a child's queue `max(wpd ψ − bpd φ, 0) + 1`
 //! (`queue_size_sibling_nodes`) without proof; for the counterexample in
@@ -108,6 +108,7 @@ pub open spec fn nodes_ready<A>(t: Tree<A>, k: nat) -> bool
     }
 }
 
+/// Helper, not in Isabelle: the initial tree satisfies `nodes_ready` at time 0.
 pub proof fn lemma_initial_nodes_ready<A>(f: Mltl<A>)
     ensures
         nodes_ready(parse_tree_with_scq(f), 0),
@@ -233,6 +234,7 @@ pub open spec fn reads_fit<A>(t: Tree<A>, s: Set<A>, n: nat, progress: LoopProgr
     }
 }
 
+/// Helper, not in Isabelle: after one pass a child's backlog from `tau` is at most `w + 1`.
 pub proof fn lemma_child_backlog<A>(c: Tree<A>, tau: nat, w: nat, pi: Seq<Set<A>>, n: nat, progress: LoopProgress)
     requires
         (progress == LoopProgress::FirstLoop && tree_inv(c, pi, n))
@@ -301,6 +303,7 @@ pub open spec fn run_reads_fit<A>(t: Tree<A>, pi: Seq<Set<A>>, k: nat) -> bool
         && step_reads_fit(r2u2_run(t, pi, (k - 1) as nat), pi[k - 1], (k - 1) as nat))
 }
 
+/// Helper, not in Isabelle: the reloop passes satisfy `repeat_reads_fit` (every read finds its verdict in the ring).
 pub proof fn lemma_repeat_reads_fit<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat, fuel: nat)
     requires
         tree_inv(t, pi, n + 1),
@@ -322,6 +325,7 @@ pub proof fn lemma_repeat_reads_fit<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat, fuel
     }
 }
 
+/// Helper, not in Isabelle: during one engine step every read finds its verdict in the ring.
 pub proof fn lemma_step_reads_fit<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat)
     requires
         tree_inv(t, pi, n),
@@ -337,6 +341,7 @@ pub proof fn lemma_step_reads_fit<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat)
     lemma_repeat_reads_fit(t1, pi, n, step_fuel(t, n));
 }
 
+/// Helper, not in Isabelle: during a run of `k` steps every read finds its verdict in the ring.
 pub proof fn lemma_run_reads_fit<A>(t: Tree<A>, pi: Seq<Set<A>>, k: nat)
     requires
         tree_inv(t, pi, 0),
@@ -438,6 +443,7 @@ pub proof fn lemma_until_skip_both(parent: Scq, left: Scq, right: Scq, obs: Obse
     }
 }
 
+/// Helper, not in Isabelle: one pass establishes the Until invariant `until_c` at `n + 1`.
 pub proof fn lemma_update_c<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat, progress: LoopProgress)
     requires
         (progress == LoopProgress::FirstLoop && tree_inv(t, pi, n))

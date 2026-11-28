@@ -129,6 +129,7 @@ pub proof fn simp_mltl_aux_size<A>(f: Mltl<A>)
     }
 }
 
+/// Isabelle `simp_size_nondec` (`Formula_Progression_Extended.thy`, unpublished).
 pub proof fn simp_size_nondec<A>(f: Mltl<A>)
     ensures
         size_mltl(simp_mltl_aux_spec(f).0) <= size_mltl(f),
@@ -136,6 +137,7 @@ pub proof fn simp_size_nondec<A>(f: Mltl<A>)
     simp_mltl_aux_size(f);
 }
 
+/// Isabelle `simp_size` (`Formula_Progression_Extended.thy`, unpublished).
 pub proof fn simp_size<A>(f: Mltl<A>)
     ensures
         simp_mltl_aux_spec(f).1 <==> size_mltl(simp_mltl_aux_spec(f).0) < size_mltl(f),
@@ -143,6 +145,7 @@ pub proof fn simp_size<A>(f: Mltl<A>)
     simp_mltl_aux_size(f);
 }
 
+/// Isabelle `simp_mltl_nosimp` (`Formula_Progression_Extended.thy`, unpublished).
 pub proof fn simp_mltl_nosimp<A>(f: Mltl<A>)
     ensures
         !simp_mltl_aux_spec(f).1 <==> f == simp_mltl_aux_spec(f).0,
@@ -164,6 +167,7 @@ proof fn simp_mltl_spec_decreases<A>(f: Mltl<A>) {
     simp_mltl_aux_size(f);
 }
 
+/// Isabelle `simp_mltl_aux_welldef` (`Formula_Progression_Extended.thy`, unpublished).
 pub proof fn simp_mltl_aux_welldef<A>(f: Mltl<A>)
     requires
         intervals_welldef(f),
@@ -346,6 +350,7 @@ proof fn simp_mltl_aux_correct_release<A>(phi: Mltl<A>, a: usize, b: usize, psi:
     }
 }
 
+/// Isabelle `simp_mltl_aux_correct` (`Formula_Progression_Extended.thy`, unpublished).
 pub proof fn simp_mltl_aux_correct<A>(f: Mltl<A>)
     requires
         intervals_welldef(f),
@@ -398,6 +403,7 @@ pub proof fn simp_mltl_aux_correct<A>(f: Mltl<A>)
     }
 }
 
+/// Isabelle `simp_mltl_correct` (`Formula_Progression_Extended.thy`, unpublished).
 pub proof fn simp_mltl_correct<A>(f: Mltl<A>)
     requires
         intervals_welldef(f),
@@ -415,6 +421,7 @@ pub proof fn simp_mltl_correct<A>(f: Mltl<A>)
     }
 }
 
+/// Isabelle `simp_mltl_welldef` (`Formula_Progression_Extended.thy`, unpublished).
 pub proof fn simp_mltl_welldef<A>(f: Mltl<A>)
     requires
         intervals_welldef(f),

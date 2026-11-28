@@ -119,8 +119,8 @@ pub fn parse_str(text: &str) -> (r: Result<ExecFormula, ParseError>)
 ///   number; `pN` atoms get N; different atoms get different numbers.
 /// - So, on traces where each atom's number holds exactly when the atom does,
 ///   both formulas have the same truth value
-///   ([`numbering::lemma_numbering_semantics`]).
-/// - Errors: those of [`parse`], or [`ParseError::NumberingFailed`] if a `pN`
+///   (`numbering::lemma_numbering_semantics`).
+/// - Errors: those of [`parse`], or `ParseError::NumberingFailed` if a `pN`
 ///   has N ≥ usize::MAX or the numbers run out (more than usize::MAX names).
 pub fn parse_numbered(text: &[u8]) -> (r: Result<(Mltl<usize>, Vec<(Vec<u8>, usize)>), ParseError>)
     ensures

@@ -83,6 +83,10 @@ fn parse_trace(line: &str) -> Vec<HashSet<usize>> {
         .collect()
 }
 
+
+/// An evaluator under test: formula and trace index to verdict.
+type Evaluator<'a> = Box<dyn Fn(&Mltl<usize>, usize) -> bool + 'a>;
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     assert!(args.len() == 5, "usage: bench_driver <topdown|bottomup> <formulas> <traces> <min_seconds>");
@@ -115,7 +119,7 @@ fn main() {
         Vec::new()
     };
     eprintln!("conversion_s={:.6}", conv.elapsed().as_secs_f64());
-    let eval: Box<dyn Fn(&Mltl<usize>, usize) -> bool> = match which {
+    let eval: Evaluator<'_> = match which {
         "topdown" => Box::new(|f, j| mltl_eval(f, &traces[j])),
         "bottomup" => Box::new(|f, j| mltl_eval_bottom_up(f, &traces[j])),
         "bottomup-bits" => Box::new(|f, j| mltl_eval_bottom_up_bits(f, &vbits[j])),
@@ -124,7 +128,8 @@ fn main() {
         "proto-masks" => Box::new(|f, j| proto_eval(f, &masks[j])),
         _ => panic!("unknown evaluator {which}"),
     };
-    let (mut reps, mut trues, mut hash) = (0u64, 0u64, 0u64);
+    let mut reps = 0u64;
+    let (mut trues, mut hash): (u64, u64);
     let start = Instant::now();
     loop {
         trues = 0;

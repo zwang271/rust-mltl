@@ -2,7 +2,7 @@
 
 Verified evaluation of MLTL formulas on traces: does a trace satisfy a
 formula? Every evaluator here is proved, in Verus, to return exactly the
-AFP semantics [`semantics_mltl`](../mltl-core/src/mltl.rs#L164) of the
+AFP semantics [`semantics_mltl`](../mltl-core/src/mltl.rs#L166) of the
 `mltl-core` crate. Each evaluator's `ensures` clause is that statement.
 
 ## Start here
@@ -10,7 +10,7 @@ AFP semantics [`semantics_mltl`](../mltl-core/src/mltl.rs#L164) of the
 - **[`mltl_eval`](src/top_down.rs#L19)** (top-down): read the semantics as
   a program, scanning each interval and stopping as soon as the answer is
   known. `ensures r == semantics_mltl(trace_view(t), f)`, and it also equals
-  the Isabelle evaluator [`mltl_eval_spec`](../mltl-core/src/properties.rs#L2074).
+  the Isabelle evaluator [`mltl_eval_spec`](../mltl-core/src/properties_extended.rs#L1133).
 - **[`mltl_eval_bottom_up`](src/bottom_up.rs#L288)** (bottom-up):
   compute each subformula once, at every position that matters, in a table.
   Same `ensures`. It requires `t.len() < usize::MAX`, so that every position,
@@ -38,7 +38,7 @@ what they cost: [`EVAL_MLTL.md`](EVAL_MLTL.md).
 
 A trace in memory stands for a mathematical trace, a list of finite sets of
 atoms, and the `ensures` clauses talk about that. For a set-per-step trace
-it is [`trace_view`](src/trace.rs#L16). For a bit-row trace it is
+it is [`trace_view`](../mltl-core/src/trace.rs#L17). For a bit-row trace it is
 [`view_trace`](src/bit_trace.rs#L61): atom `a` is in step `i` iff bit `i`
 of row `a` is set. The bottom-up evaluator runs on any format that
 implements [`AtomRead`](src/atom_read.rs#L13). Its contract says what reading
@@ -55,7 +55,7 @@ atoms p (= 0) and q (= 1):
 |---|---|---|---|---|
 | true atoms | {p} | {q} | {p, q} | {} |
 
-**Set per step** (`Vec<HashSet<usize>>`, type [`Trace`](src/trace.rs#L13)):
+**Set per step** (`Vec<HashSet<usize>>`, type [`Trace`](../mltl-core/src/trace.rs#L14)):
 the list `[{0}, {1}, {0, 1}, {}]`. Asking "is p true at step 2?" means a
 hash lookup in step 2's set. It is general, compact when few atoms are true,
 and maps directly onto the mathematical trace.

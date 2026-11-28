@@ -27,10 +27,12 @@ verus! {
 /// `(φ, ψ, i, ub)`: the auxiliary variable means `unroll_until φ ψ i ub`.
 pub type AuxDef = (Mltl<usize>, Mltl<usize>, nat, nat);
 
+/// Helper, not in Isabelle: the CNF variable `1 + id·n + t` for subformula `id` at time `t`.
 pub open spec fn bvar(n: nat, id: nat, t: nat) -> int {
     (1 + id * n + t) as int
 }
 
+/// Helper, not in Isabelle: the number of subformula variables; auxiliary variables are above it.
 pub open spec fn nbase(sub: Seq<Mltl<usize>>, n: nat) -> int {
     (sub.len() * n) as int
 }
@@ -52,6 +54,7 @@ pub open spec fn ext_val(
         }
 }
 
+/// Helper, not in Isabelle: `bvar` lies in `1 ..= len·n`.
 pub proof fn bvar_bound(n: nat, id: nat, t: nat, len: nat)
     requires
         id < len,
@@ -66,6 +69,7 @@ pub proof fn bvar_bound(n: nat, id: nat, t: nat, len: nat)
     ;
 }
 
+/// Helper, not in Isabelle: `ext_val` gives subformula variable `bvar(n, id, t)` the spec value of `(sub[id], t)`.
 pub proof fn ext_val_base(v: spec_fn(Var<usize>) -> bool, sub: Seq<Mltl<usize>>, n: nat, aux: Map<nat, AuxDef>, id: nat, t: nat)
     requires
         id < sub.len(),
@@ -85,6 +89,7 @@ pub open spec fn var_known(l: i32, nb: int, aux: Map<nat, AuxDef>, next: int) ->
     &&& (var_of(l) <= nb || aux.contains_key(var_of(l) as nat))
 }
 
+/// Helper, not in Isabelle: every literal of the CNF is a subformula variable or a defined auxiliary one below `next`.
 pub open spec fn cnf_known(cnf: Seq<Seq<i32>>, nb: int, aux: Map<nat, AuxDef>, next: int) -> bool {
     forall|i: int, j: int| 0 <= i < cnf.len() && 0 <= j < cnf[i].len() ==> var_known(#[trigger] cnf[i][j], nb, aux, next)
 }
@@ -99,6 +104,7 @@ pub struct Enc {
     pub spec: Ghost<Seq<Formula<Var<usize>>>>,
 }
 
+/// Helper, not in Isabelle: the encoder invariant (variables known; every spec model, extended by `ext_val`, satisfies the CNF so far).
 pub open spec fn enc_ok(e: Enc, sub: Seq<Mltl<usize>>, n: nat) -> bool {
     let nb = nbase(sub, n);
     &&& nb < e.next
@@ -108,6 +114,7 @@ pub open spec fn enc_ok(e: Enc, sub: Seq<Mltl<usize>>, n: nat) -> bool {
         #[trigger] models_all(v, e.spec@) ==> dimacs_models(ext_val(v, sub, n, e.aux@), cnf_seqs(e.cnf@))
 }
 
+/// Helper, not in Isabelle: `a2` keeps every auxiliary definition of `a1`.
 pub open spec fn aux_extends(a1: Map<nat, AuxDef>, a2: Map<nat, AuxDef>) -> bool {
     forall|x: nat| #[trigger] a1.contains_key(x) ==> a2.contains_key(x) && a2[x] == a1[x]
 }
@@ -138,6 +145,7 @@ pub proof fn ext_lit_stable(
     }
 }
 
+/// Helper, not in Isabelle: a CNF over known variables keeps its models when more auxiliary variables are defined.
 pub proof fn ext_cnf_stable(
     v: spec_fn(Var<usize>) -> bool,
     sub: Seq<Mltl<usize>>,
@@ -189,6 +197,7 @@ pub proof fn lit_sem_pm(w: spec_fn(nat) -> bool, x: i32, nx: i32)
     assert(var_of(nx) == x as int);
 }
 
+/// Helper, not in Isabelle: a known variable keeps its `ext_val` value when more auxiliary variables are defined.
 pub proof fn ext_var_stable(
     v: spec_fn(Var<usize>) -> bool,
     sub: Seq<Mltl<usize>>,
@@ -215,10 +224,12 @@ pub open spec fn restrict(w: spec_fn(nat) -> bool, sub: Seq<Mltl<usize>>, n: nat
         exists|id: nat| id < sub.len() && sub[id as int] == p.0 && p.1 < n && #[trigger] w(bvar(n, id, p.1) as nat)
 }
 
+/// Helper, not in Isabelle: the subformula table has no duplicates.
 pub open spec fn sub_injective(sub: Seq<Mltl<usize>>) -> bool {
     forall|i: int, j: int| 0 <= i < sub.len() && 0 <= j < sub.len() && i != j ==> #[trigger] sub[i] != #[trigger] sub[j]
 }
 
+/// Helper, not in Isabelle: `restrict` reads `(sub[id], t)` from CNF variable `bvar(n, id, t)`.
 pub proof fn restrict_base(w: spec_fn(nat) -> bool, sub: Seq<Mltl<usize>>, n: nat, id: nat, t: nat)
     requires
         sub_injective(sub),
@@ -243,6 +254,7 @@ pub open spec fn enc_complete(e: Enc, sub: Seq<Mltl<usize>>, n: nat) -> bool {
     forall|w: spec_fn(nat) -> bool| #[trigger] dimacs_models(w, cnf_seqs(e.cnf@)) ==> models_all(restrict(w, sub, n), e.spec@)
 }
 
+/// Helper, not in Isabelle: the view of the clause vector commutes with `push`.
 pub proof fn cnf_seqs_push(v: Seq<Vec<i32>>, c: Vec<i32>)
     ensures
         cnf_seqs(v.push(c)) == cnf_seqs(v).push(c@),
@@ -250,6 +262,7 @@ pub proof fn cnf_seqs_push(v: Seq<Vec<i32>>, c: Vec<i32>)
     assert(cnf_seqs(v.push(c)) =~= cnf_seqs(v).push(c@));
 }
 
+/// Helper, not in Isabelle: a model of a CNF is a model of each of its prefixes.
 pub proof fn models_prefix(w: spec_fn(nat) -> bool, f: Seq<Seq<i32>>, g: Seq<Seq<i32>>)
     requires
         dimacs_models(w, g),
@@ -264,6 +277,7 @@ pub proof fn models_prefix(w: spec_fn(nat) -> bool, f: Seq<Seq<i32>>, g: Seq<Seq
     }
 }
 
+/// Helper, not in Isabelle: a model of a CNF satisfies each of its clauses.
 pub proof fn models_contains(w: spec_fn(nat) -> bool, f: Seq<Seq<i32>>, c: Seq<i32>)
     requires
         dimacs_models(w, f),
@@ -283,6 +297,7 @@ pub open spec fn step_ok(f: Seq<Seq<i32>>, u: i32, u2: i32, h: i32, g: i32) -> b
     &&& f.contains(seq![u, (-g) as i32, (-u2) as i32])
 }
 
+/// Helper, not in Isabelle: in a model of one Until step's four clauses, `u` equals `h ∨ (g ∧ u2)`.
 pub proof fn step_value(w: spec_fn(nat) -> bool, f: Seq<Seq<i32>>, u: i32, u2: i32, h: i32, g: i32)
     requires
         dimacs_models(w, f),
@@ -330,6 +345,7 @@ pub proof fn complete_after(
     }
 }
 
+/// Helper, not in Isabelle: every model of `fin` is a model of its prefix `cnf0`.
 pub proof fn prefix_models(cnf0: Seq<Seq<i32>>, fin: Seq<Seq<i32>>)
     requires
         cnf0.len() <= fin.len(),
@@ -342,6 +358,7 @@ pub proof fn prefix_models(cnf0: Seq<Seq<i32>>, fin: Seq<Seq<i32>>)
     }
 }
 
+/// Helper, not in Isabelle: an Until step's clauses in a prefix are still there in the longer CNF.
 pub proof fn step_ok_prefix(f: Seq<Seq<i32>>, g: Seq<Seq<i32>>, u: i32, u2: i32, h: i32, gg: i32)
     requires
         step_ok(f, u, u2, h, gg),
@@ -356,6 +373,7 @@ pub proof fn step_ok_prefix(f: Seq<Seq<i32>>, g: Seq<Seq<i32>>, u: i32, u2: i32,
     }
 }
 
+/// Helper, not in Isabelle: `push` keeps the clauses already present.
 pub proof fn contains_push(s: Seq<Seq<i32>>, c: Seq<i32>, d: Seq<i32>)
     requires
         s.contains(d),
@@ -564,6 +582,7 @@ fn alloc_aux(e: &mut Enc, Ghost(def): Ghost<AuxDef>, Ghost(sub): Ghost<Seq<Mltl<
     x
 }
 
+/// Helper, not in Isabelle: `models_all` of `s.push(c)` is `models_all(s)` and `c`.
 pub proof fn models_all_push<V>(v: spec_fn(V) -> bool, s: Seq<Formula<V>>, c: Formula<V>)
     ensures
         models_all(v, s.push(c)) == (models_all(v, s) && formula_semantics(v, c)),
@@ -1324,6 +1343,7 @@ impl Encoding {
         }
     }
 
+    /// Helper, not in Isabelle: the encoding's clauses (their view is `cnf_spec`).
     pub fn cnf(&self) -> (r: &Vec<Vec<i32>>)
         ensures
             cnf_seqs(r@) == self.cnf_spec(),
@@ -1354,7 +1374,7 @@ pub fn encode(f: &Mltl<usize>) -> (r: Option<Encoding>)
             None => true,
         },
 {
-    if !check_welldef(f) {
+    if !intervals_welldef_exec(f) {
         return None;
     }
     let g = convert_bnf(f);

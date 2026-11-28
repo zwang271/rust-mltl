@@ -3,17 +3,17 @@
 //! `Not_execution_sequence`, `Not_child_correct`, `And_execution_sequence`, and the shape of
 //! `r2u2_soundness_alt_style`).
 //!
-//! Main results: [`r2u2_run_correct`] (after every time step, every verdict
+//! Main results: `r2u2_run_correct` (after every time step, every verdict
 //! any node has written is right for every trace extending what was read;
-//! without UNTIL, every time step so far is covered), [`r2u2_sound`] (the
+//! without UNTIL, every time step so far is covered), `r2u2_sound` (the
 //! whole-trace soundness statement for every MLTL formula, also in
-//! Isabelle's deaggregated form) and [`r2u2_correct_boolean`] (soundness and
+//! Isabelle's deaggregated form) and `r2u2_correct_boolean` (soundness and
 //! completeness without temporal operators).
 //!
-//! Proof structure: one invariant per node ([`node_inv`]: the history is
+//! Proof structure: one invariant per node (`node_inv`: the history is
 //! strictly increasing, within the time steps read, and *sound*: it gives
 //! every covered time step the formula's truth value), preserved by each
-//! operator ([`lemma_load_step`], [`lemma_not_step`], [`lemma_and_step`],
+//! operator (`lemma_load_step`, `lemma_not_step`, `lemma_and_step`,
 //! `until.rs : lemma_until_step`), then by a pass, a
 //! time step and a run.
 use vstd::prelude::*;
@@ -380,6 +380,7 @@ pub proof fn lemma_update_reloop<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat)
 // Time steps and runs
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: the reloop passes keep `tree_inv`.
 pub proof fn lemma_repeat<A>(t: Tree<A>, pi: Seq<Set<A>>, n: nat, fuel: nat)
     requires
         tree_inv(t, pi, n + 1),
@@ -478,6 +479,7 @@ pub proof fn r2u2_run_correct<A>(phi: Mltl<A>, pi: Seq<Set<A>>, k: nat)
     lemma_run(parse_tree_with_scq(phi), pi, k);
 }
 
+/// Helper, not in Isabelle: a Boolean formula is an R2U2 formula.
 pub proof fn lemma_boolean_is_r2u2_form<A>(f: Mltl<A>)
     requires
         is_boolean_form(f),
@@ -495,6 +497,7 @@ pub proof fn lemma_boolean_is_r2u2_form<A>(f: Mltl<A>)
     }
 }
 
+/// Helper, not in Isabelle: a Boolean formula has well-defined intervals.
 pub proof fn lemma_boolean_welldef<A>(f: Mltl<A>)
     requires
         is_boolean_form(f),

@@ -2,15 +2,16 @@
 //!
 //! Notation: for `φ U[a,b] ψ`, `P` is the first output time the node has not
 //! written yet (`next_after` of its history) and `τ` its `next_time`, the
-//! first child time it has not read yet. The invariant ([`until_inv`]):
+//! first child time it has not read yet. The invariant (`until_inv`):
 //! - `P + a ≤ τ ≤ P + b`;
 //! - at every child time in `[P + a, τ)`, ψ is false and φ is true (the
 //!   times UNTIL skipped without deciding anything);
 //! - `prev_verdict` is the last verdict written.
 //!
-//! Every branch of [`until_op`] keeps it, and writes only correct verdicts.
+//! Every branch of `until_op` keeps it, and writes only correct verdicts.
 //! A "true" verdict for output `i` is witnessed at `max(i + a, τ)`.
 use vstd::prelude::*;
+use mltl_core::properties::*;
 use mltl_core::mltl::*;
 use crate::verdict::*;
 use crate::scq::*;
@@ -20,6 +21,7 @@ use crate::soundness::*;
 
 verus! {
 
+/// Helper, not in Isabelle: the formula `phi U[a,b] psi`.
 pub open spec fn until_f<A>(phi: Mltl<A>, a: usize, b: usize, psi: Mltl<A>) -> Mltl<A> {
     Mltl::Until(Box::new(phi), a, b, Box::new(psi))
 }
@@ -335,6 +337,7 @@ pub proof fn lemma_until_next_time_mono(parent: Scq, left: Scq, right: Scq, obs:
     }
 }
 
+/// Helper, not in Isabelle: an Until node's reloop pass is a valid queue step for the measure (`scq_step_ok`).
 pub proof fn lemma_until_progress<A>(parent: Scq, left: Scq, right: Scq, obs: Observer, phi: Mltl<A>, a: usize, b: usize,
     psi: Mltl<A>, pi: Seq<Set<A>>, bound: nat)
     requires

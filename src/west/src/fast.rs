@@ -44,6 +44,7 @@ pub open spec fn pwf(r: Packed) -> bool {
     &&& forall|i: int| 0 <= i < r.traces.len() ==> twf(#[trigger] r.traces@[i]@, r.n as nat, r.len as nat)
 }
 
+/// Helper, not in Isabelle: a packed trace regex (`len` states of `n` atoms) read as a `TraceRegex`.
 pub open spec fn tview_p(x: Vec<u64>, n: nat, len: nat) -> TraceRegex {
     tr(x@, n, len)
 }
@@ -93,6 +94,7 @@ pub proof fn pad_all_match(pi: WestTrace, l: WestRegex, n: nat, len: nat, len2: 
 // Constructors
 // ---------------------------------------------------------------------------
 
+/// Helper, not in Isabelle: executable `words_for` (words needed for `len` states of `n` atoms).
 pub fn words_for_exec(n: usize, len: usize) -> (r: usize)
     requires
         len >= 1,
@@ -580,6 +582,7 @@ pub open spec fn merge_step(l: WestRegex, i: int, j: int, m: TraceRegex) -> West
     if j == l.len() - 1 { u.drop_last() } else { u.update(j, l.last()).drop_last() }
 }
 
+/// Helper, not in Isabelle: a merge step keeps the matched traces when `m` matches exactly what `l[i]` or `l[j]` matches.
 pub proof fn merge_step_match(pi: WestTrace, l: WestRegex, i: int, j: int, m: TraceRegex)
     requires
         0 <= i < j < l.len(),
